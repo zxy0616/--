@@ -1,0 +1,13 @@
+﻿filename,source_bbox,width,height
+coffee_machine.png,"44,44,378,397",334,353
+milk_foamer.png,"427,90,669,380",242,290
+cold_drink_station.png,"708,52,1012,388",304,336
+tea_station.png,"1045,110,1410,380",365,270
+blender.png,"76,402,253,682",177,280
+oven.png,"351,431,677,693",326,262
+toaster.png,"733,448,985,677",252,229
+stove.png,"1061,491,1327,676",266,185
+fridge.png,"42,693,291,1041",249,348
+dessert_counter.png,"301,718,679,1039",378,321
+fryer.png,"701,727,975,1032",274,305
+prep_counter.png,"992,722,1413,1050",421,328

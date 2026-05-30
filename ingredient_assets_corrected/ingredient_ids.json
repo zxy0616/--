@@ -1,0 +1,102 @@
+[
+  {
+    "id": "milk_pitcher",
+    "image": "ingredients/milk_pitcher.png"
+  },
+  {
+    "id": "milk_bottle",
+    "image": "ingredients/milk_bottle.png"
+  },
+  {
+    "id": "coffee_beans_bowl",
+    "image": "ingredients/coffee_beans_bowl.png"
+  },
+  {
+    "id": "coffee_grinder",
+    "image": "ingredients/coffee_grinder.png"
+  },
+  {
+    "id": "sugar_bag",
+    "image": "ingredients/sugar_bag.png"
+  },
+  {
+    "id": "syrup_bottle",
+    "image": "ingredients/syrup_bottle.png"
+  },
+  {
+    "id": "honey_dispenser",
+    "image": "ingredients/honey_dispenser.png"
+  },
+  {
+    "id": "honey_bottle",
+    "image": "ingredients/honey_bottle.png"
+  },
+  {
+    "id": "whipped_cream_can",
+    "image": "ingredients/whipped_cream_can.png"
+  },
+  {
+    "id": "chocolate_bar",
+    "image": "ingredients/chocolate_bar.png"
+  },
+  {
+    "id": "butter_board",
+    "image": "ingredients/butter_board.png"
+  },
+  {
+    "id": "eggs_tray",
+    "image": "ingredients/eggs_tray.png"
+  },
+  {
+    "id": "flour_bowl",
+    "image": "ingredients/flour_bowl.png"
+  },
+  {
+    "id": "strawberry_jam_jar",
+    "image": "ingredients/strawberry_jam_jar.png"
+  },
+  {
+    "id": "blueberry_jam_jar",
+    "image": "ingredients/blueberry_jam_jar.png"
+  },
+  {
+    "id": "orange_juice_pitcher",
+    "image": "ingredients/orange_juice_pitcher.png"
+  },
+  {
+    "id": "cream_mixing_bowl",
+    "image": "ingredients/cream_mixing_bowl.png"
+  },
+  {
+    "id": "strawberry_syrup_bottle",
+    "image": "ingredients/strawberry_syrup_bottle.png"
+  },
+  {
+    "id": "whipped_cream_bowl",
+    "image": "ingredients/whipped_cream_bowl.png"
+  },
+  {
+    "id": "blueberries",
+    "image": "ingredients/blueberries.png"
+  },
+  {
+    "id": "butter_cubes",
+    "image": "ingredients/butter_cubes.png"
+  },
+  {
+    "id": "milk_cup",
+    "image": "ingredients/milk_cup.png"
+  },
+  {
+    "id": "cocoa_powder_plate",
+    "image": "ingredients/cocoa_powder_plate.png"
+  },
+  {
+    "id": "sugar_cubes_bowl",
+    "image": "ingredients/sugar_cubes_bowl.png"
+  },
+  {
+    "id": "coffee_beans",
+    "image": "ingredients/coffee_beans.png"
+  }
+]

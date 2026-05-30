@@ -1,0 +1,240 @@
+{
+  "nia": [
+    {
+      "filename": "nia_stand.png",
+      "pose": "stand"
+    },
+    {
+      "filename": "nia_walk_1.png",
+      "pose": "walk_1"
+    },
+    {
+      "filename": "nia_walk_2.png",
+      "pose": "walk_2"
+    },
+    {
+      "filename": "nia_walk_3.png",
+      "pose": "walk_3"
+    },
+    {
+      "filename": "nia_walk_4.png",
+      "pose": "walk_4"
+    },
+    {
+      "filename": "nia_work.png",
+      "pose": "work"
+    },
+    {
+      "filename": "nia_feed_cat.png",
+      "pose": "feed_cat"
+    },
+    {
+      "filename": "nia_clean_litter.png",
+      "pose": "clean_litter"
+    }
+  ],
+  "mabel": [
+    {
+      "filename": "mabel_stand.png",
+      "pose": "stand"
+    },
+    {
+      "filename": "mabel_walk_1.png",
+      "pose": "walk_1"
+    },
+    {
+      "filename": "mabel_walk_2.png",
+      "pose": "walk_2"
+    },
+    {
+      "filename": "mabel_walk_3.png",
+      "pose": "walk_3"
+    },
+    {
+      "filename": "mabel_walk_4.png",
+      "pose": "walk_4"
+    },
+    {
+      "filename": "mabel_work.png",
+      "pose": "work"
+    },
+    {
+      "filename": "mabel_feed_cat.png",
+      "pose": "feed_cat"
+    },
+    {
+      "filename": "mabel_clean_litter.png",
+      "pose": "clean_litter"
+    }
+  ],
+  "oliver": [
+    {
+      "filename": "oliver_stand.png",
+      "pose": "stand"
+    },
+    {
+      "filename": "oliver_walk_1.png",
+      "pose": "walk_1"
+    },
+    {
+      "filename": "oliver_walk_2.png",
+      "pose": "walk_2"
+    },
+    {
+      "filename": "oliver_walk_3.png",
+      "pose": "walk_3"
+    },
+    {
+      "filename": "oliver_walk_4.png",
+      "pose": "walk_4"
+    },
+    {
+      "filename": "oliver_work.png",
+      "pose": "work"
+    },
+    {
+      "filename": "oliver_feed_cat.png",
+      "pose": "feed_cat"
+    },
+    {
+      "filename": "oliver_clean_litter.png",
+      "pose": "clean_litter"
+    }
+  ],
+  "sophia": [
+    {
+      "filename": "sophia_stand.png",
+      "pose": "stand"
+    },
+    {
+      "filename": "sophia_walk_1.png",
+      "pose": "walk_1"
+    },
+    {
+      "filename": "sophia_walk_2.png",
+      "pose": "walk_2"
+    },
+    {
+      "filename": "sophia_walk_3.png",
+      "pose": "walk_3"
+    },
+    {
+      "filename": "sophia_walk_4.png",
+      "pose": "walk_4"
+    },
+    {
+      "filename": "sophia_work.png",
+      "pose": "work"
+    },
+    {
+      "filename": "sophia_feed_cat.png",
+      "pose": "feed_cat"
+    },
+    {
+      "filename": "sophia_clean_litter.png",
+      "pose": "clean_litter"
+    }
+  ],
+  "clara": [
+    {
+      "filename": "clara_stand.png",
+      "pose": "stand"
+    },
+    {
+      "filename": "clara_walk_1.png",
+      "pose": "walk_1"
+    },
+    {
+      "filename": "clara_walk_2.png",
+      "pose": "walk_2"
+    },
+    {
+      "filename": "clara_walk_3.png",
+      "pose": "walk_3"
+    },
+    {
+      "filename": "clara_walk_4.png",
+      "pose": "walk_4"
+    },
+    {
+      "filename": "clara_work.png",
+      "pose": "work"
+    },
+    {
+      "filename": "clara_feed_cat.png",
+      "pose": "feed_cat"
+    },
+    {
+      "filename": "clara_clean_litter.png",
+      "pose": "clean_litter"
+    }
+  ],
+  "leo": [
+    {
+      "filename": "leo_stand.png",
+      "pose": "stand"
+    },
+    {
+      "filename": "leo_walk_1.png",
+      "pose": "walk_1"
+    },
+    {
+      "filename": "leo_walk_2.png",
+      "pose": "walk_2"
+    },
+    {
+      "filename": "leo_walk_3.png",
+      "pose": "walk_3"
+    },
+    {
+      "filename": "leo_walk_4.png",
+      "pose": "walk_4"
+    },
+    {
+      "filename": "leo_work.png",
+      "pose": "work"
+    },
+    {
+      "filename": "leo_feed_cat.png",
+      "pose": "feed_cat"
+    },
+    {
+      "filename": "leo_clean_litter.png",
+      "pose": "clean_litter"
+    }
+  ],
+  "emma": [
+    {
+      "filename": "emma_stand.png",
+      "pose": "stand"
+    },
+    {
+      "filename": "emma_walk_1.png",
+      "pose": "walk_1"
+    },
+    {
+      "filename": "emma_walk_2.png",
+      "pose": "walk_2"
+    },
+    {
+      "filename": "emma_walk_3.png",
+      "pose": "walk_3"
+    },
+    {
+      "filename": "emma_walk_4.png",
+      "pose": "walk_4"
+    },
+    {
+      "filename": "emma_work.png",
+      "pose": "work"
+    },
+    {
+      "filename": "emma_feed_cat.png",
+      "pose": "feed_cat"
+    },
+    {
+      "filename": "emma_clean_litter.png",
+      "pose": "clean_litter"
+    }
+  ]
+}

@@ -1,0 +1,4503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>暖爪镇物语 - 科学绝育救助模拟</title>
+  <style>
+    :root {
+      --cream: #fff7e7;
+      --paper: #fffdf5;
+      --ink: #392e35;
+      --muted: #806d67;
+      --coffee: #744d3d;
+      --coffee-dark: #49352f;
+      --peach: #ef8c68;
+      --salmon: #d95c59;
+      --grass: #8fca73;
+      --mint: #d9f1c7;
+      --gold: #f6d269;
+      --blue: #80c8cb;
+      --road: #9ba3a7;
+      --line: #472f39;
+      --shadow: #d7aa7d;
+      --panel-shadow: 0 8px 0 rgba(109, 70, 53, 0.2), 0 18px 28px rgba(83, 51, 43, 0.12);
+      --pixel-font: "Press Start 2P", "Fusion Pixel 12px Proportional zh_hans", "Microsoft YaHei", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+    }
+
+    body {
+      color: var(--ink);
+      font-family: var(--pixel-font);
+      background-color: #fae6c7;
+      background-image:
+        linear-gradient(45deg, rgba(255, 255, 255, 0.26) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.26) 75%),
+        linear-gradient(45deg, rgba(255, 255, 255, 0.26) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.26) 75%);
+      background-position: 0 0, 12px 12px;
+      background-size: 24px 24px;
+      image-rendering: pixelated;
+    }
+
+    [v-cloak] {
+      display: none;
+    }
+
+    button {
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.48;
+    }
+
+    .game-shell {
+      width: min(1370px, calc(100% - 30px));
+      margin: 10px auto 18px;
+    }
+
+    .pixel-panel {
+      position: relative;
+      background: var(--paper);
+      border: 4px solid var(--line);
+      box-shadow: inset -4px -4px 0 #e9d2ad, inset 4px 4px 0 #fff, var(--panel-shadow);
+    }
+
+    .pixel-panel::after {
+      position: absolute;
+      inset: -8px;
+      z-index: -1;
+      content: "";
+      border: 2px solid rgba(71, 47, 57, 0.22);
+      pointer-events: none;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      min-height: 82px;
+      padding: 10px 16px;
+      margin-bottom: 13px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      min-width: 290px;
+    }
+
+    .paw-logo {
+      display: grid;
+      place-items: center;
+      width: 56px;
+      height: 56px;
+      margin-right: 14px;
+      font-size: 30px;
+      background: var(--peach);
+      border: 4px solid var(--line);
+      box-shadow: inset -4px -4px #d96455, inset 4px 4px #ffc098;
+    }
+
+    .brand h1 {
+      margin: 0 0 8px;
+      font-size: clamp(18px, 2vw, 23px);
+      letter-spacing: 2px;
+    }
+
+    .brand p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 2px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+    }
+
+    .stat {
+      width: 132px;
+      padding: 9px 10px;
+      background: #fff5e3;
+      border: 3px solid #c99769;
+      box-shadow: inset -3px -3px #edc898;
+    }
+
+    .stat small {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .stat strong {
+      font-size: 16px;
+    }
+
+    .stat.slim {
+      width: 112px;
+    }
+
+    .stat.mental.low {
+      color: var(--salmon);
+      animation: pulse 0.8s steps(2) infinite;
+    }
+
+    @keyframes pulse {
+      50% {
+        opacity: 0.55;
+      }
+    }
+
+    .layout {
+      display: flex;
+      gap: 17px;
+    }
+
+    .main-stage {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 690px;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 4px 14px;
+      margin-bottom: 14px;
+      border-bottom: 3px dashed #dec49d;
+    }
+
+    .stage-header h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .stage-chip {
+      padding: 7px 11px;
+      color: var(--coffee);
+      font-size: 10px;
+      background: var(--gold);
+      border: 2px solid var(--line);
+    }
+
+    .side-bar {
+      display: flex;
+      flex-direction: column;
+      flex: 0 0 252px;
+      min-height: 690px;
+      padding: 12px;
+    }
+
+    .side-bar h3 {
+      margin: 0 0 13px;
+      font-size: 14px;
+    }
+
+    .notice-stream {
+      flex: 1;
+      max-height: 374px;
+      overflow-y: auto;
+      padding: 10px;
+      margin-bottom: 13px;
+      background: #fff5e5;
+      border: 3px solid #c89a72;
+    }
+
+    .notice {
+      padding: 10px 8px 10px 18px;
+      margin-bottom: 8px;
+      color: #59474a;
+      font-size: 11px;
+      line-height: 1.62;
+      background: #fffdf6;
+      border-left: 5px solid var(--peach);
+    }
+
+    .shop-card {
+      padding: 13px;
+      margin-bottom: 14px;
+      background: #e9f2d4;
+      border: 3px solid #87a966;
+    }
+
+    .shop-card h4 {
+      margin: 0 0 12px;
+      font-size: 12px;
+    }
+
+    .system-card {
+      padding: 10px;
+      margin-bottom: 12px;
+      background: #fff1dc;
+      border: 3px solid #c99769;
+      font-size: 10px;
+      line-height: 1.7;
+    }
+
+    .system-card strong {
+      color: var(--salmon);
+    }
+
+    .shop-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 7px 0;
+      font-size: 11px;
+    }
+
+    .mini-bar {
+      width: 100%;
+      height: 13px;
+      margin: 5px 0 11px;
+      background: #fff;
+      border: 2px solid var(--line);
+    }
+
+    .mini-bar span {
+      display: block;
+      height: 100%;
+      background: var(--grass);
+    }
+
+    .pixel-btn {
+      padding: 12px 13px;
+      background: #fff6dd;
+      border: 3px solid var(--line);
+      box-shadow: inset -3px -3px #e7ba7c, inset 3px 3px #fff;
+      transition: transform 0.08s ease;
+    }
+
+    .pixel-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: #fff0c8;
+    }
+
+    .pixel-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: inset 3px 3px #ddad6c;
+    }
+
+    .pixel-btn.primary {
+      color: #fffaf0;
+      background: var(--peach);
+      box-shadow: inset -3px -3px #ce5b4e, inset 3px 3px #ffc09b;
+    }
+
+    .pixel-btn.danger {
+      color: #fff;
+      background: #c66663;
+      box-shadow: inset -3px -3px #8f4848, inset 3px 3px #ea9284;
+    }
+
+    .reset-btn {
+      width: 100%;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    /* Story stage */
+    .social-window {
+      position: relative;
+      max-width: 710px;
+      margin: 0 auto;
+    }
+
+    .social-nav {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      background: #ffe9df;
+      border: 3px solid #e3ab98;
+    }
+
+    .post-card,
+    .comment-card {
+      position: relative;
+      z-index: 2;
+      padding: 17px;
+      background: #fff;
+      border: 3px solid #dfc6b4;
+    }
+
+    .post-author,
+    .comment-author {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 11px;
+    }
+
+    .avatar {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      font-size: 22px;
+      background: #fde0c1;
+      border: 3px solid var(--line);
+    }
+
+    .post-author small {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .post-card h3 {
+      margin: 14px 0 12px;
+      font-size: 17px;
+      line-height: 1.6;
+    }
+
+    .post-card p,
+    .comment-card p {
+      margin: 0;
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 15px;
+      line-height: 1.78;
+    }
+
+    .topic-tag {
+      padding: 4px 8px;
+      color: #b34d42;
+      font-size: 10px;
+      background: #ffd8d1;
+    }
+
+    .post-metrics {
+      display: flex;
+      gap: 22px;
+      padding-top: 13px;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 10px;
+      border-top: 2px dashed #efddcb;
+    }
+
+    .wide-action {
+      display: block;
+      width: 100%;
+      margin-top: 13px;
+    }
+
+    .thread-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 4px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .progress-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .progress-dots span {
+      display: block;
+      width: 25px;
+      height: 9px;
+      background: #e9d4bd;
+      border: 2px solid #bf9675;
+    }
+
+    .progress-dots .active,
+    .progress-dots .done {
+      background: var(--peach);
+    }
+
+    .comment-type {
+      padding: 6px 8px;
+      margin-left: auto;
+      font-size: 9px;
+      border: 2px solid var(--line);
+    }
+
+    .鼓励型 {
+      background: #d9f3cc;
+    }
+
+    .网暴杠精型 {
+      color: #ad403c;
+      background: #ffd6d3;
+    }
+
+    .理智型 {
+      background: #ffe9ad;
+    }
+
+    .answers {
+      display: grid;
+      gap: 9px;
+      margin-top: 16px;
+    }
+
+    .answers button {
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      text-align: left;
+    }
+
+    .danmaku-layer {
+      position: absolute;
+      inset: 52px 0 auto;
+      z-index: 3;
+      height: 175px;
+      overflow: hidden;
+      pointer-events: none;
+      mask-image: linear-gradient(to right, transparent, black 11%, black 89%, transparent);
+    }
+
+    .danmaku {
+      position: absolute;
+      left: 100%;
+      padding: 7px 12px;
+      color: #65545b;
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+      white-space: nowrap;
+      background: rgba(255, 250, 238, 0.91);
+      border: 2px solid rgba(116, 77, 61, 0.25);
+      animation: fly linear forwards;
+    }
+
+    @keyframes fly {
+      to {
+        transform: translateX(-1150px);
+      }
+    }
+
+    /* Map stage */
+    .map-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 13px;
+      margin-bottom: 12px;
+    }
+
+    .crisis-banner {
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      color: #fff6df;
+      font-size: 12px;
+      text-align: center;
+      background: var(--salmon);
+      border: 3px solid #8e3e40;
+      animation: pulse 0.65s steps(2) infinite;
+    }
+
+    .stock-alert {
+      padding: 10px 14px;
+      margin: 0 0 12px;
+      color: #503527;
+      font-size: 11px;
+      text-align: center;
+      background: #ffd35f;
+      border: 4px solid #ac653c;
+      box-shadow: 0 3px #713f33;
+      animation: pulse 0.7s steps(2) infinite;
+    }
+
+    .map-toolbar p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.7;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .toolbar-actions button {
+      font-size: 10px;
+    }
+
+    .map-frame {
+      position: relative;
+      width: min(100%, 1040px);
+      margin: 0 auto;
+      background: #b8dc85;
+      border: 5px solid var(--line);
+      box-shadow: 0 5px #b27e55;
+    }
+
+    .map-canvas {
+      display: block;
+      width: 100%;
+      aspect-ratio: 13 / 8;
+      height: auto;
+      image-rendering: pixelated;
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 15px 6px 3px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .legend-box {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      margin-right: 5px;
+      vertical-align: middle;
+      border: 2px solid var(--line);
+    }
+
+    .closed-screen {
+      display: grid;
+      place-items: center;
+      min-height: 585px;
+      text-align: center;
+    }
+
+    .closed-card {
+      max-width: 490px;
+      padding: 34px;
+      background: #ffe5dc;
+      border: 4px solid var(--line);
+    }
+
+    .closed-card .icon {
+      font-size: 52px;
+    }
+
+    .closed-card h2 {
+      margin: 18px 0 15px;
+      font-size: 18px;
+      line-height: 1.7;
+    }
+
+    .closed-card p {
+      color: #67575a;
+      font-family: "Microsoft YaHei", sans-serif;
+      line-height: 1.8;
+    }
+
+    .phone-stage,
+    .shop-stage {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .shop-room {
+      position: relative;
+      margin: 12px 0;
+      background: #e4bc82;
+      border: 4px solid var(--line);
+    }
+
+    .shop-room canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 292px;
+      object-fit: cover;
+      image-rendering: pixelated;
+      cursor: pointer;
+    }
+
+    .room-hint {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      padding: 8px 10px;
+      color: #fff6dc;
+      font-size: 10px;
+      background: rgba(59, 40, 41, .83);
+      border: 2px solid #f2cf8d;
+    }
+
+    .room-entry {
+      position: absolute;
+      padding: 6px 8px;
+      color: #fff5d9;
+      font-size: 9px;
+      background: rgba(67, 45, 48, .9);
+      border: 2px solid #f3ca80;
+      cursor: pointer;
+    }
+
+    .room-entry:disabled {
+      color: #cbb995;
+      background: rgba(86, 72, 70, .84);
+      cursor: not-allowed;
+    }
+
+    .room-entry.play { left: 3%; top: 15%; }
+    .room-entry.dormitory { left: 26%; top: 16%; }
+    .room-entry.nursery { left: 43%; top: 17%; }
+    .room-entry.isolation { left: 64%; top: 16%; }
+    .room-entry.guest { left: 9%; bottom: 16%; }
+    .room-entry.bar { right: 7%; bottom: 18%; }
+
+    .indoor-stage {
+      width: 100%;
+    }
+
+    .indoor-layout {
+      display: grid;
+      grid-template-columns: minmax(360px, 1.3fr) minmax(270px, .85fr);
+      gap: 12px;
+    }
+
+    .indoor-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #e8c588;
+      border: 4px solid var(--line);
+      image-rendering: pixelated;
+    }
+
+    .room-controls {
+      max-height: 570px;
+      padding: 12px;
+      overflow-y: auto;
+      background: #fff3d8;
+      border: 4px solid var(--line);
+    }
+
+    .room-controls h3 {
+      margin: 0 0 10px;
+      font-size: 13px;
+    }
+
+    .cat-resident {
+      padding: 8px;
+      margin: 8px 0;
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+      background: #fffaf0;
+      border: 2px solid #d4aa74;
+    }
+
+    .cat-resident.working {
+      border-color: #6aa26b;
+      background: #eff7d9;
+    }
+
+    .cat-resident.resting {
+      border-color: #d38465;
+      background: #ffe9d9;
+    }
+
+    .cat-actions {
+      display: flex;
+      gap: 5px;
+      margin-top: 7px;
+    }
+
+    .cat-actions button {
+      flex: 1;
+      padding: 7px 4px;
+      font-size: 8px;
+    }
+
+    .indoor-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px;
+      margin-bottom: 12px;
+      background: #f5d99d;
+      border: 3px solid #ad7956;
+    }
+
+    .indoor-nav button {
+      padding: 7px 9px;
+      font-size: 9px;
+    }
+
+    .indoor-nav button.active {
+      color: #fff6da;
+      background: #bd664f;
+    }
+
+    .mood-bar {
+      height: 10px;
+      margin: 6px 0;
+      padding: 2px;
+      background: #43363e;
+    }
+
+    .mood-bar span {
+      display: block;
+      height: 100%;
+      background: #77bd70;
+    }
+
+    .mood-bar span.tired {
+      background: #e16a52;
+    }
+
+    .toggle-duty {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 7px;
+      font-size: 11px;
+    }
+
+    .toggle-duty input {
+      accent-color: #bf644e;
+    }
+
+    .rename-cat {
+      display: flex;
+      gap: 6px;
+      margin: 7px 0;
+    }
+
+    .rename-cat input {
+      min-width: 0;
+      flex: 1;
+      padding: 6px;
+      color: #554047;
+      font-family: "Microsoft YaHei", sans-serif;
+      border: 2px solid #d4aa74;
+      background: #fffdf3;
+    }
+
+    .rename-cat button {
+      padding: 6px 9px;
+      font-size: 9px;
+    }
+
+    .feeding-menu {
+      padding: 8px;
+      margin: 9px 0;
+      background: #ffecbd;
+      border: 2px dashed #ad7956;
+    }
+
+    .feeding-menu .cat-actions {
+      margin-top: 0;
+    }
+
+    .phone-shell {
+      max-width: 490px;
+      padding: 14px;
+      margin: 18px auto;
+      background: #463a46;
+      border: 5px solid #241e26;
+      border-radius: 22px;
+    }
+
+    .phone-screen {
+      min-height: 465px;
+      padding: 16px;
+      background: #f4eddc;
+      border: 4px solid #8e8067;
+    }
+
+    .phone-title {
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      font-size: 12px;
+      text-align: center;
+      border-bottom: 3px dashed #d0ac7c;
+    }
+
+    .chat-bubble {
+      width: fit-content;
+      max-width: 86%;
+      padding: 11px 13px;
+      margin: 9px 0;
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.62;
+      background: #fff;
+      border: 3px solid #b69569;
+    }
+
+    .chat-bubble.me {
+      margin-left: auto;
+      background: #d9f1c7;
+    }
+
+    .facility-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .facility {
+      padding: 12px;
+      background: #fff5df;
+      border: 3px solid #c99c6c;
+      font-size: 10px;
+      line-height: 1.7;
+    }
+
+    .facility h3 {
+      margin: 0 0 8px;
+      font-size: 12px;
+    }
+
+    .facility button {
+      width: 100%;
+      padding: 8px;
+      margin-top: 8px;
+      font-size: 9px;
+    }
+
+    .queue-line {
+      padding: 7px 8px;
+      margin: 7px 0;
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+      line-height: 1.55;
+      background: rgba(255,255,255,.7);
+      border-left: 4px solid var(--peach);
+    }
+
+    .staff-line {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px;
+      margin: 7px 0;
+      background: #fffaf0;
+      border: 2px dashed #d5ad74;
+    }
+
+    .staff-line img {
+      width: 46px;
+      height: 52px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    .staff-line button {
+      width: auto;
+      margin: 0 0 0 auto;
+    }
+
+    .bar-stage {
+      width: 100%;
+    }
+
+    .bar-layout {
+      display: grid;
+      grid-template-columns: 248px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .order-column {
+      display: grid;
+      gap: 10px;
+    }
+
+    .order-ticket {
+      padding: 10px;
+      font-size: 10px;
+      background: #fff4d7;
+      border: 4px solid #4a3940;
+      box-shadow: inset -3px -3px #ddbc82;
+    }
+
+    .order-ticket h3 {
+      margin: 0 0 9px;
+      color: #663e42;
+      font-size: 12px;
+    }
+
+    .order-product {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 4px 0;
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+    }
+
+    .order-product img {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    .patience {
+      height: 12px;
+      margin: 9px 0;
+      padding: 2px;
+      background: #352e37;
+    }
+
+    .patience span {
+      display: block;
+      height: 100%;
+      background: #7ccf77;
+    }
+
+    .patience span.low {
+      background: #e56857;
+    }
+
+    .shortage {
+      color: #b83e38;
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+    }
+
+    .bar-view {
+      padding: 8px;
+      background: #e8bd80;
+      border: 4px solid var(--line);
+    }
+
+    .bar-view canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      image-rendering: pixelated;
+    }
+
+    .machine-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 9px;
+    }
+
+    .machine-chip {
+      padding: 6px 4px;
+      color: #5a4650;
+      font-size: 8px;
+      text-align: center;
+      background: #fff4d8;
+      border: 2px solid #b38a5d;
+    }
+
+    .machine-chip.busy {
+      color: #fff7dc;
+      background: #c66f55;
+    }
+
+    .supermarket-box {
+      width: min(920px, 100%);
+      max-height: calc(100vh - 30px);
+      padding: 13px;
+      overflow-y: auto;
+      background: #fff1c9;
+      border: 5px solid var(--line);
+      box-shadow: 0 0 0 5px #f0a766;
+    }
+
+    .inventory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .stock-item {
+      display: grid;
+      grid-template-columns: 50px 1fr;
+      gap: 7px;
+      align-items: center;
+      padding: 7px;
+      font-size: 9px;
+      background: #fffaf0;
+      border: 3px solid #d3a56b;
+    }
+
+    .stock-item img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    .stock-item strong {
+      display: block;
+      color: var(--salmon);
+      margin: 3px 0;
+    }
+
+    .stock-buttons {
+      display: flex;
+      gap: 4px;
+    }
+
+    .stock-buttons button {
+      padding: 5px;
+      font-size: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .bar-layout,
+      .indoor-layout,
+      .inventory-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Encounter modal */
+    .modal-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      background: rgba(37, 28, 32, 0.76);
+    }
+
+    .encounter-box {
+      width: min(830px, 100%);
+      padding: 12px;
+      background: #fff3ce;
+      border: 5px solid #2e2730;
+      box-shadow: 0 0 0 5px #f0a766, 0 15px 40px #211c20;
+    }
+
+    .encounter-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 8px 10px;
+      font-size: 11px;
+    }
+
+    .encounter-canvas {
+      display: block;
+      width: 100%;
+      max-height: 380px;
+      background: #8eca89;
+      border: 4px solid var(--line);
+      image-rendering: pixelated;
+    }
+
+    .dialog-box {
+      padding: 13px;
+      margin-top: 12px;
+      background: #fffbed;
+      border: 4px solid var(--line);
+      box-shadow: inset -4px -4px #dfc58d, inset 4px 4px #fff;
+    }
+
+    .cat-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .cat-stats span {
+      padding: 6px 8px;
+      font-size: 9px;
+      background: #ffe9bb;
+      border: 2px solid #ad8059;
+    }
+
+    .dialog-text {
+      min-height: 42px;
+      margin: 0 0 10px;
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .interaction-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .interaction-actions button {
+      padding: 11px 7px;
+      font-size: 10px;
+    }
+
+    .mini-game {
+      padding: 13px;
+      margin-top: 11px;
+      background: #f7e5bd;
+      border: 3px dashed var(--line);
+    }
+
+    .mini-game p {
+      margin: 0 0 10px;
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+    }
+
+    .meter {
+      position: relative;
+      height: 29px;
+      background: #ead2ad;
+      border: 3px solid var(--line);
+      overflow: hidden;
+    }
+
+    .meter .fill {
+      display: block;
+      height: 100%;
+      background: #e8805f;
+    }
+
+    .qte-perfect {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      background: #78c56f;
+    }
+
+    .qte-cursor {
+      position: absolute;
+      top: 0;
+      width: 7px;
+      height: 100%;
+      background: #e94f42;
+      box-shadow: 0 0 0 2px #fff;
+    }
+
+    .rescue-panel {
+      padding: 14px;
+      margin-top: 11px;
+      background: #daf0cd;
+      border: 3px solid #577148;
+    }
+
+    .rescue-panel h3 {
+      margin: 0 0 11px;
+      font-size: 13px;
+    }
+
+    .rescue-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .adoption-box {
+      width: min(850px, 100%);
+      padding: 16px;
+      background: #fff3ce;
+      border: 5px solid var(--line);
+      box-shadow: 0 0 0 5px #f0a766, 0 15px 40px #211c20;
+    }
+
+    .adoption-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 14px;
+    }
+
+    .application {
+      padding: 13px;
+      background: #fffbed;
+      border: 3px solid var(--line);
+      font-family: "Microsoft YaHei", sans-serif;
+      line-height: 1.75;
+    }
+
+    .application h3 {
+      margin: 0 0 10px;
+      font-family: var(--pixel-font);
+      font-size: 13px;
+    }
+
+    .adoption-photo {
+      width: 100%;
+      background: #f5e7c9;
+      border: 3px solid var(--line);
+      image-rendering: pixelated;
+    }
+
+    .red-notice {
+      color: #ba3e3e;
+      border-left-color: #d94e4e;
+      background: #ffe7df;
+    }
+
+    .status-toast {
+      position: fixed;
+      right: 27px;
+      bottom: 26px;
+      z-index: 50;
+      max-width: 365px;
+      padding: 13px 16px;
+      color: #fffbe9;
+      font-family: "Microsoft YaHei", sans-serif;
+      background: var(--coffee-dark);
+      border: 3px solid #fff1bd;
+      box-shadow: 4px 4px #36262c;
+    }
+
+    @media (max-width: 1000px) {
+      .top-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .stats {
+        justify-content: center;
+      }
+
+      .layout {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .side-bar {
+        flex: auto;
+        min-height: 0;
+      }
+
+      .notice-stream {
+        max-height: 230px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .game-shell {
+        width: calc(100% - 16px);
+      }
+
+      .stats {
+        flex-direction: column;
+      }
+
+      .stat {
+        width: 100%;
+      }
+
+      .main-stage {
+        padding: 10px;
+        min-height: 0;
+      }
+
+      .map-toolbar,
+      .interaction-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" v-cloak>
+    <div class="game-shell">
+      <header class="top-bar pixel-panel">
+        <div class="brand">
+          <div class="paw-logo">🐾</div>
+          <div>
+            <h1>暖爪镇物语</h1>
+            <p>SCIENCE TNR & CAT CAFE SIM</p>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <small>MONEY / 资金</small>
+            <strong>¥{{ playerState.money }}</strong>
+          </div>
+          <div class="stat mental" :class="{ low: playerState.mentalHealth < 60 }">
+            <small>MENTAL / 心理健康</small>
+            <strong>{{ playerState.mentalHealth }}</strong>
+          </div>
+          <div class="stat">
+            <small>EXP / 经验</small>
+            <strong>{{ playerState.exp }}</strong>
+          </div>
+          <div class="stat slim">
+            <small>LEVEL</small>
+            <strong>LV.{{ playerLevel }}</strong>
+          </div>
+          <div class="stat slim">
+            <small>DAY TIME</small>
+            <strong>{{ dayClock }}</strong>
+          </div>
+        </div>
+      </header>
+
+      <div class="stock-alert" v-if="automation.blocked && (progress.phase === 'map' || progress.phase === 'shop')">
+        ⚠ 原料枯竭！店员已停止自动生产，请店长立刻前往超市补货！缺少：{{ automation.missing.map(key => ingredientName(key)).join('、') }}
+      </div>
+
+      <div class="layout">
+        <main class="main-stage pixel-panel">
+          <div class="stage-header">
+            <h2>{{ stageTitle }}</h2>
+            <span class="stage-chip">DAY {{ world.day }} · {{ phaseLabel }}</span>
+          </div>
+          <nav class="indoor-nav" v-if="progress.phase === 'shop' && !isClosed">
+            <button class="pixel-btn" :class="{ active: currentRoom === 'SHOP_MAIN' }" @click="switchRoom('SHOP_MAIN')">大厅地图</button>
+            <button class="pixel-btn" :class="{ active: currentRoom === 'BAR_COUNTER' }" @click="switchRoom('BAR_COUNTER')">吧台</button>
+            <button class="pixel-btn" :class="{ active: currentRoom === 'GUEST_AREA' }" @click="switchRoom('GUEST_AREA')">客座区</button>
+            <button class="pixel-btn" :class="{ active: currentRoom === 'PLAY_AREA' }" @click="switchRoom('PLAY_AREA')">玩乐区</button>
+            <button class="pixel-btn" :class="{ active: currentRoom === 'ISOLATION' }" :disabled="!facilities.isolationUnlocked" @click="switchRoom('ISOLATION')">隔离室</button>
+            <button class="pixel-btn" :class="{ active: currentRoom === 'NURSERY' }" :disabled="!facilities.nurseryUnlocked" @click="switchRoom('NURSERY')">育幼室</button>
+            <button class="pixel-btn" :class="{ active: currentRoom === 'DORMITORY' }" @click="switchRoom('DORMITORY')">猫咪宿舍</button>
+          </nav>
+
+          <section v-if="progress.phase === 'intro'" class="social-window">
+            <div class="social-nav">
+              <span>‹ 返回</span>
+              <strong>附近话题</strong>
+              <span>•••</span>
+            </div>
+            <article class="post-card">
+              <div class="post-author">
+                <div class="avatar">🐈</div>
+                <div>
+                  <strong>猫咖预备店主</strong>
+                  <small>刚刚 · 暖爪公园</small>
+                </div>
+              </div>
+              <span class="topic-tag">#流浪猫科学救助#</span>
+              <h3>{{ socialPost.title }}</h3>
+              <p>{{ socialPost.content }}</p>
+              <div class="post-metrics"><span>♡ 29</span><span>▣ 18 评论</span><span>↗ 分享</span></div>
+            </article>
+            <button class="pixel-btn primary wide-action" @click="openComments">查看评论，回应大家</button>
+          </section>
+
+          <section v-else-if="progress.phase === 'comments'" class="social-window">
+            <div class="danmaku-layer">
+              <span
+                v-for="bullet in bullets"
+                :key="bullet.id"
+                class="danmaku"
+                :style="{ top: bullet.top + 'px', animationDuration: bullet.duration + 's' }"
+              >{{ bullet.text }}</span>
+            </div>
+            <div class="social-nav">
+              <span>‹ 帖子</span>
+              <strong>评论区</strong>
+              <span>热度 ↑</span>
+            </div>
+            <div class="thread-head">
+              <span>必须回应的评论 {{ progress.commentIndex + 1 }} / 3</span>
+              <div class="progress-dots">
+                <span v-for="(_, i) in coreComments" :key="i" :class="{ done: i < progress.commentIndex, active: i === progress.commentIndex }"></span>
+              </div>
+            </div>
+            <article class="comment-card" v-if="activeComment">
+              <div class="comment-author">
+                <div class="avatar">{{ activeComment.id === 2 ? '!' : '☻' }}</div>
+                <strong>{{ activeComment.id === 2 ? '附近热心网友' : '救助交流用户' }}</strong>
+                <span class="comment-type" :class="typeClass(activeComment.type)">{{ activeComment.type }}</span>
+              </div>
+              <p>{{ activeComment.content }}</p>
+              <div class="answers">
+                <button
+                  v-for="(option, index) in activeComment.options"
+                  :key="index"
+                  class="pixel-btn"
+                  @click="answerComment(option)"
+                >{{ option.text }}</button>
+              </div>
+            </article>
+          </section>
+
+          <section v-else-if="progress.phase === 'dm'" class="phone-stage">
+            <div class="phone-shell">
+              <div class="phone-screen">
+                <div class="phone-title">私信 · 暖爪流浪动物协会</div>
+                <div
+                  v-for="(message, index) in phoneMessages.slice(0, phone.step + 1)"
+                  :key="index"
+                  class="chat-bubble"
+                  :class="{ me: message.from === 'me' }"
+                >{{ message.text }}</div>
+                <button class="pixel-btn primary wide-action" @click="advancePhone">
+                  {{ phone.step >= phoneMessages.length - 1 ? '接受任务并前往小镇' : '继续对话' }}
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section v-else-if="isClosed" class="closed-screen">
+            <div class="closed-card">
+              <div class="icon">☁</div>
+              <h2>因心理压力过大<br>暂时停业休息</h2>
+              <p>心理健康低于 60 时无法进行大地图探索和咖啡厅营业。请在后续版本中通过休息与支持事件恢复状态。</p>
+            </div>
+          </section>
+
+          <section v-else-if="progress.phase === 'map'" class="map-stage">
+            <div class="crisis-banner" v-if="crisisActive">⚠ 店铺危机警报：{{ crisisText }}</div>
+            <div class="map-toolbar">
+              <p>方向键 / WASD 移动 · 草地概率遇猫<br>任务：{{ quest.current }}</p>
+              <div class="toolbar-actions">
+                <button class="pixel-btn primary" @click="goShop" :disabled="encounter.open">回猫咖</button>
+                <button class="pixel-btn" @click="openSupermarket">便利店进货</button>
+                <button class="pixel-btn" @click="rescueNestPoi" :disabled="!world.nestPois.length">收尾猫巢 ¥80</button>
+                <button class="pixel-btn" @click="endDay" :disabled="encounter.open">提前结算</button>
+              </div>
+            </div>
+            <div class="map-frame">
+              <canvas class="map-canvas" ref="mapCanvas" width="1040" height="640" @click="onMapClick"></canvas>
+            </div>
+            <div class="map-legend">
+              <span><i class="legend-box" style="background:#9ba3a7"></i>道路</span>
+              <span><i class="legend-box" style="background:#8fca73"></i>草地 / 公园</span>
+              <span><i class="legend-box" style="background:#d9c596"></i>建筑与装饰可遮挡角色</span>
+              <span>宿舍猫咪 {{ shopState.currentCats.length }} / {{ shopState.maxCapacity }}</span>
+            </div>
+          </section>
+
+          <section v-else-if="currentRoom === 'BAR_COUNTER'" class="bar-stage">
+            <div class="map-toolbar">
+              <p>吧台第一视角 · 点击订单开始制作<br>顾客耐心归零前提交餐点即可结算</p>
+              <div class="toolbar-actions">
+                <button class="pixel-btn primary" @click="leaveBarCounter">返回店内</button>
+                <button class="pixel-btn" @click="summonBarCustomer">接待新客</button>
+              </div>
+            </div>
+            <div class="bar-layout">
+              <aside class="order-column">
+                <article class="order-ticket" v-for="order in bar.orders" :key="order.id">
+                  <h3>ORDER #{{ order.serial }}</h3>
+                  <div class="order-product" v-for="item in order.items" :key="item.id">
+                    <img :src="productAsset(item.id)" :alt="item.name">
+                    <span>{{ item.name }} · ¥{{ item.price }}</span>
+                  </div>
+                  <div class="order-product" v-if="order.addOn">
+                    <img :src="ingredientAsset(order.addOn.key)" :alt="order.addOn.name">
+                    <span>加购 {{ order.addOn.name }} · ¥{{ order.addOn.price }}</span>
+                  </div>
+                  <div class="patience"><span :class="{ low: order.patience < 35 }" :style="{ width: order.patience + '%' }"></span></div>
+                  <p class="shortage" v-if="order.shortage">原料短缺：{{ order.shortage.map(key => ingredientName(key)).join('、') }}</p>
+                  <button class="pixel-btn" :class="{ danger: order.shortage.length }" v-if="order.status === 'waiting'" @click="startCraftOrder(order)">
+                    {{ order.shortage.length ? '原料短缺' : '开始制作' }}
+                  </button>
+                  <p v-else-if="order.status === 'crafting'">制作中 · 剩余 {{ order.remaining }} 秒</p>
+                  <button class="pixel-btn primary" v-else-if="order.status === 'ready'" @click="submitOrder(order)">提交订单</button>
+                </article>
+                <button class="pixel-btn" v-if="bar.orders.length < 2" @click="summonBarCustomer">+ 接待排队顾客</button>
+                <article class="order-ticket">
+                  <h3>吧台工作人员</h3>
+                  <div class="staff-line" v-for="(slot, index) in shopState.staffSlots" :key="slot.id">
+                    <img :src="staffAsset(slot.staffId || staffCandidates[index].id, 'work')" :alt="slot.staffId">
+                    <span v-if="playerLevel < slot.unlockLevel">LV.{{ slot.unlockLevel }} 解锁</span>
+                    <span v-else-if="slot.hired">{{ staffName(slot.staffId) }} · {{ slot.job ? '自动制作中' : '待机' }}</span>
+                    <span v-else>{{ staffCandidates[index].name }} · ¥{{ slot.hireCost }}</span>
+                    <button class="pixel-btn" v-if="playerLevel >= slot.unlockLevel && !slot.hired" @click="hireStaff(index)">雇佣</button>
+                  </div>
+                </article>
+              </aside>
+              <div>
+                <div class="bar-view">
+                  <canvas ref="barCanvas" width="720" height="476"></canvas>
+                </div>
+                <div class="machine-strip">
+                  <div class="machine-chip" :class="{ busy: machineBusy(machine.id) }" v-for="machine in machineTable" :key="machine.id" :title="machine.function">
+                    {{ machine.name }}<br>{{ machineBusy(machine.id) ? '工作中' : '待机' }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section v-else-if="currentRoom !== 'SHOP_MAIN'" class="indoor-stage">
+            <div class="map-toolbar">
+              <p>{{ indoorRoomTitle }} · 后台营业持续运行<br>所有管理操作仅在对应房间内开放</p>
+              <div class="toolbar-actions">
+                <button class="pixel-btn primary" @click="returnToLobby">返回室内地图</button>
+                <button class="pixel-btn" @click="goMap" :disabled="isClosed">外出探索</button>
+              </div>
+            </div>
+            <div class="indoor-layout">
+              <canvas ref="roomCanvas" class="indoor-canvas" width="650" height="520"></canvas>
+              <div class="room-controls">
+                <template v-if="canFeedCurrentRoom">
+                  <button class="pixel-btn primary wide-action" @click="feedMenuOpen = !feedMenuOpen">给本房猫咪喂食</button>
+                  <div class="feeding-menu" v-if="feedMenuOpen">
+                    <p class="queue-line">一次喂饱当前房间全部猫咪，消耗数量与猫咪数量相同。</p>
+                    <div class="cat-actions">
+                      <button class="pixel-btn" @click="feedCurrentRoom('cat_food')">普通猫粮 ×{{ playerState.inventory.cat_food }}</button>
+                      <button class="pixel-btn primary" @click="feedCurrentRoom('prescription_food')">专属处方粮 ×{{ playerState.inventory.prescription_food }}</button>
+                    </div>
+                  </div>
+                </template>
+                <template v-if="currentRoom === 'GUEST_AREA'">
+                  <h3>客座区 · 今日接待猫店员</h3>
+                  <button class="pixel-btn primary wide-action" @click="sanitizeGuestArea">清洁客座区 / 猫砂设施 ¥30</button>
+                  <div v-if="!dutyCats.length" class="queue-line">尚未安排猫咪上岗，顾客少了一点陪伴期待。</div>
+                  <div class="cat-resident working" v-for="cat in dutyCats" :key="cat.ID">
+                    {{ cat.name }} · 连续上岗 {{ cat.consecutiveWorkDays }} 天 · 心情 {{ cat.mood }} · 饱食 {{ Math.round(cat.satiety) }}
+                    <div class="mood-bar"><span :class="{ tired: cat.mood < 50 }" :style="{ width: cat.mood + '%' }"></span></div>
+                  </div>
+                  <p class="queue-line">上岗猫咪将提高订单收益与小费，请前往宿舍调整排班。</p>
+                </template>
+                <template v-else-if="currentRoom === 'PLAY_AREA'">
+                  <h3>猫咪玩乐区 · 陪伴与喂食</h3>
+                  <div v-if="!dutyCats.length" class="queue-line">当前没有上岗猫咪，请在猫咪宿舍中安排班次。</div>
+                  <div class="cat-resident working" v-for="cat in dutyCats" :key="cat.ID">
+                    {{ cat.name }} · 接客中 · 心情 {{ cat.mood }} · 小费加成 {{ cat.mood <= 0 ? '0%' : cat.mood < 50 ? '4%' : '8%' }}
+                    <div class="mood-bar"><span :class="{ tired: cat.mood < 50 }" :style="{ width: cat.mood + '%' }"></span></div>
+                  </div>
+                </template>
+                <template v-else-if="currentRoom === 'ISOLATION'">
+                  <h3>隔离室 · 传染防控</h3>
+                  <div v-if="!shopState.quarantineCats.length" class="queue-line">隔离室目前为空。</div>
+                  <div class="cat-resident resting" v-for="cat in shopState.quarantineCats" :key="cat.ID">
+                    {{ cat.colorType }} · {{ diseaseText(cat) }} · 饱食 {{ Math.round(cat.satiety) }}
+                    <div class="cat-actions">
+                      <button class="pixel-btn primary" @click="sendQuarantinedToHospital(cat)">送医</button>
+                    </div>
+                  </div>
+                </template>
+                <template v-else-if="currentRoom === 'NURSERY'">
+                  <h3>育幼室 · 幼猫照护</h3>
+                  <div v-if="!shopState.nurseryCats.length" class="queue-line">目前没有待育幼猫。</div>
+                  <div class="cat-resident" v-for="cat in shopState.nurseryCats" :key="cat.ID">
+                    {{ cat.colorType }} · {{ cat.ageDays }} 天 · 饱食 {{ Math.round(cat.satiety) }} · 疫苗 {{ cat.vaccineShots }}/3
+                    <div class="cat-actions">
+                      <button class="pixel-btn" @click="vaccinateNursery(cat)" :disabled="cat.vaccineShots >= 3">接种</button>
+                      <button class="pixel-btn" @click="neuterNursery(cat)" :disabled="cat.isNeutered || cat.ageDays < 150">绝育</button>
+                      <button class="pixel-btn" v-if="cat.diseases && cat.diseases.length" @click="sendNurseryToHospital(cat)">转诊</button>
+                    </div>
+                  </div>
+                  <button class="pixel-btn primary wide-action" @click="nurseryCare">羊奶 / 猫砂照料 ¥60</button>
+                </template>
+                <template v-else-if="currentRoom === 'DORMITORY'">
+                  <h3>猫咪宿舍 · 床位与排班</h3>
+                  <p class="queue-line">猫窝床位 {{ shopState.currentCats.length }} / {{ shopState.maxCapacity }} · 连续工作超过 3 天后，每日心情 -25。</p>
+                  <button class="pixel-btn primary wide-action" @click="buyCatBed">添置猫窝 +1 床位 · ¥{{ nextBedCost }}</button>
+                  <div v-if="!shopState.currentCats.length" class="queue-line">尚无入住猫咪。</div>
+                  <div class="cat-resident" :class="{ working: cat.status === 'WORKING', resting: cat.status === 'RESTING' }" v-for="cat in shopState.currentCats" :key="cat.ID">
+                    {{ cat.name }}（{{ cat.colorType }}）· {{ cat.status === 'WORKING' ? (cat.mood <= 0 ? '消极罢工' : '上岗接客') : '宿舍休假' }}
+                    <br>连续工作 {{ cat.consecutiveWorkDays }} 天 · 饱食 {{ Math.round(cat.satiety) }} · 心情 {{ cat.mood }}
+                    <div class="mood-bar"><span :class="{ tired: cat.mood < 50 }" :style="{ width: cat.mood + '%' }"></span></div>
+                    <div class="rename-cat">
+                      <input v-model.trim="cat.draftName" maxlength="12" placeholder="给猫咪取名字" @keyup.enter="renameCat(cat)">
+                      <button class="pixel-btn" @click="renameCat(cat)">改名</button>
+                    </div>
+                    <label class="toggle-duty">
+                      <input type="checkbox" :checked="cat.status === 'WORKING'" @change="toggleCatDuty(cat, $event)">
+                      {{ cat.status === 'WORKING' ? '切换为宿舍休假' : '切换为上岗接客' }}
+                    </label>
+                    <button class="pixel-btn danger" v-if="cat.diseases && cat.diseases.length" @click="sendResidentToHospital(cat)">患病转诊</button>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </section>
+
+          <section v-else class="shop-stage">
+            <div class="map-toolbar">
+              <p>猫咖经营中 · 后台时间不会暂停<br>体力 {{ playerState.stamina }} / {{ staminaCap }}</p>
+              <div class="toolbar-actions">
+                <button class="pixel-btn primary" @click="goMap" :disabled="isClosed">外出探索</button>
+                <button class="pixel-btn" @click="openSupermarket">查看库存 / 进货</button>
+              </div>
+            </div>
+            <div class="shop-room">
+              <canvas ref="shopCanvas" width="740" height="280" @click="onShopCanvasClick"></canvas>
+              <button class="room-entry play" @click="switchRoom('PLAY_AREA')">猫咪玩乐区</button>
+              <button class="room-entry dormitory" @click="switchRoom('DORMITORY')">猫咪宿舍</button>
+              <button class="room-entry nursery" :disabled="!facilities.nurseryUnlocked" @click="switchRoom('NURSERY')">育幼室</button>
+              <button class="room-entry isolation" :disabled="!facilities.isolationUnlocked" @click="switchRoom('ISOLATION')">隔离室</button>
+              <button class="room-entry guest" @click="switchRoom('GUEST_AREA')">客座区</button>
+              <button class="room-entry bar" @click="switchRoom('BAR_COUNTER')">吧台</button>
+              <span class="room-hint">点击对应区域进入房间</span>
+            </div>
+            <div class="facility-grid">
+              <article class="facility">
+                <h3>客座区状态</h3>
+                <div class="queue-line">今日接客猫店员：{{ dutyCats.length }} 只</div>
+                <div class="queue-line">排班请进入【猫咪宿舍】操作。</div>
+              </article>
+              <article class="facility">
+                <h3>仓储速览</h3>
+                <div class="queue-line">咖啡豆 {{ playerState.inventory.coffee_bean }} · 牛奶 {{ playerState.inventory.milk }} · 面粉 {{ playerState.inventory.flour }}</div>
+                <div class="queue-line">猫条 {{ playerState.inventory.cat_treat }} · 猫玩具 {{ playerState.inventory.cat_toy }}</div>
+                <button class="pixel-btn" @click="openSupermarket">打开便利店采购单</button>
+              </article>
+              <article class="facility">
+                <h3>猫咪入住摘要</h3>
+                <div v-if="!shopState.currentCats.length">还没有猫咪馆员。</div>
+                <div class="queue-line" v-for="cat in shopState.currentCats" :key="cat.ID">
+                  {{ cat.name }} · {{ cat.status === 'WORKING' ? '上岗' : '休假' }} · 饱食 {{ Math.round(cat.satiety) }} · 心情 {{ cat.mood }}
+                </div>
+              </article>
+              <article class="facility">
+                <h3>医院治疗队列</h3>
+                <div v-if="!hospitalCases.length">暂无治疗中的猫咪。</div>
+                <div class="queue-line" v-for="item in hospitalCases" :key="item.id">
+                  {{ item.cat.colorType }} · {{ item.treatment }} · 剩余 {{ secondsLeft(item.dueSecond) }}
+                </div>
+              </article>
+              <article class="facility">
+                <h3>隔离房 {{ facilities.isolationUnlocked ? '已开放' : '未开放' }}</h3>
+                <div v-if="facilities.isolationUnlocked" class="queue-line">隔离猫咪 {{ shopState.quarantineCats.length }} 只 · 请点击地图隔离室进入处理。</div>
+                <button v-else class="pixel-btn" @click="unlockIsolation">解锁隔离房 ¥500</button>
+              </article>
+              <article class="facility">
+                <h3>猫猫育幼室 {{ facilities.nurseryUnlocked ? '已开放' : 'LV.5 解锁' }}</h3>
+                <div v-if="facilities.nurseryUnlocked" class="queue-line">育幼猫咪 {{ shopState.nurseryCats.length }} 只 · 请点击地图育幼室进入照护。</div>
+                <button v-else class="pixel-btn" :disabled="playerLevel < 5" @click="unlockNursery">建设育幼室 ¥1200</button>
+              </article>
+              <article class="facility">
+                <h3>术后待安置</h3>
+                <div v-if="!recoveryCats.length">暂无待安置猫咪。</div>
+                <div class="queue-line" v-for="cat in recoveryCats" :key="cat.ID">
+                  {{ cat.colorType }} · 已医疗 {{ cat.isNeutered ? '/ 已绝育' : '' }}
+                  <button class="pixel-btn" @click="placeRecoveredCat(cat, 'cafe')">留店</button>
+                  <button class="pixel-btn" @click="placeRecoveredCat(cat, 'station')" :disabled="!world.rescueStationUnlocked">移交救助站</button>
+                  <button class="pixel-btn" @click="startAdoption(cat)">发布领养</button>
+                </div>
+              </article>
+              <article class="facility">
+                <h3>手机消息 / 协作</h3>
+                <div class="queue-line" v-for="message in phone.inbox.slice(-3)" :key="message.id">{{ message.text }}</div>
+                <div class="queue-line" v-for="job in collaborationJobs" :key="job.id">志愿者赶来中：{{ secondsLeft(job.dueSecond) }}</div>
+              </article>
+            </div>
+          </section>
+        </main>
+
+        <aside class="side-bar pixel-panel">
+          <h3>▣ 动态记录</h3>
+          <div class="notice-stream">
+            <div class="notice" :class="{ 'red-notice': notice.level === 'danger' }" v-for="(notice, index) in reversedNotices" :key="index">{{ notice.text || notice }}</div>
+          </div>
+          <div class="shop-card">
+            <h4>暖爪猫咖 LV.{{ shopState.level }}</h4>
+            <div class="shop-row"><span>洁净度</span><strong>{{ shopState.cleanliness.toFixed(1) }}</strong></div>
+            <div class="mini-bar"><span :style="{ width: shopState.cleanliness + '%' }"></span></div>
+            <div class="shop-row"><span>顾客评价</span><strong>{{ shopState.reviewScore.toFixed(1) }} / 5</strong></div>
+            <div class="shop-row"><span>宿舍床位</span><strong>{{ shopState.currentCats.length }} / {{ shopState.maxCapacity }}</strong></div>
+            <div class="shop-row"><span>接客猫店员</span><strong>{{ dutyCats.length }}</strong></div>
+            <div class="shop-row"><span>咖啡豆 / 牛奶</span><strong>{{ playerState.inventory.coffee_bean }} / {{ playerState.inventory.milk }}</strong></div>
+            <div class="shop-row"><span>完成订单</span><strong>{{ shopState.completedOrders }}</strong></div>
+            <div class="shop-row"><span>社会名望</span><strong>{{ shopState.socialReputation }}</strong></div>
+          </div>
+          <div class="system-card">
+            <div>体力：{{ playerState.stamina }} / {{ staminaCap }}</div>
+            <div>野外猫：{{ world.strayCats.length }} · 医院：{{ hospitalCases.length }}</div>
+            <div>上岗店员：{{ hiredStaffCount }} / 2</div>
+            <strong v-if="crisisActive">⚠ {{ crisisText }}</strong>
+          </div>
+          <button class="pixel-btn reset-btn" @click="resetGame">清空存档 / 重新开始</button>
+        </aside>
+      </div>
+    </div>
+
+    <div class="modal-layer" v-if="scene.supermarketOpen">
+      <section class="supermarket-box">
+        <div class="encounter-top">
+          <strong>便利店 · 猫咖进货仓储终端</strong>
+          <button class="pixel-btn" @click="closeSupermarket">关闭 / 返回</button>
+        </div>
+        <p class="queue-line">采购直接入库。店员自动线断料时，补齐必备材料会立即重新启动。</p>
+        <div class="inventory-grid">
+          <article class="stock-item" v-for="item in inventoryCatalog" :key="item.key">
+            <img :src="ingredientAsset(item.key)" :alt="item.name">
+            <div>
+              <span>{{ item.name }}</span>
+              <strong>库存 {{ playerState.inventory[item.key] }}</strong>
+              <div class="stock-buttons">
+                <button class="pixel-btn" @click="buyStock(item, 5)">+5 ¥{{ item.price * 5 }}</button>
+                <button class="pixel-btn" @click="buyStock(item, 20)">+20 ¥{{ item.price * 20 }}</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <div class="modal-layer" v-if="encounter.open">
+      <section class="encounter-box">
+        <div class="encounter-top">
+          <strong>野外接触 · {{ terrainName(encounter.terrain) }}</strong>
+          <span>ESC 暂离</span>
+        </div>
+        <canvas class="encounter-canvas" ref="catCanvas" width="790" height="360"></canvas>
+        <div class="dialog-box" v-if="encounter.cat">
+          <div class="cat-stats">
+            <span>{{ encounter.cat.colorType }}</span>
+            <span>{{ ageName(encounter.cat.age) }}</span>
+            <span>{{ personalityName(encounter.cat.personality) }}</span>
+            <span>好感 {{ encounter.cat.bond }}</span>
+            <span>健康 {{ encounter.cat.health }}</span>
+          </div>
+          <p class="dialog-text">{{ encounter.dialog }}</p>
+
+          <div v-if="!encounter.captured && miniGame.type === 'none'" class="interaction-actions">
+            <button class="pixel-btn" @click="approachCat">温柔接近</button>
+            <button class="pixel-btn" @click="feedCat">放置猫粮</button>
+            <button class="pixel-btn" @click="startQte">使用诱捕设备</button>
+            <button class="pixel-btn primary" :disabled="encounter.cat.bond < 70" @click="startMash">尝试抱起</button>
+            <button class="pixel-btn" v-if="encounter.cat.highDifficulty" @click="callCollaboration">呼叫组织协作 ¥200</button>
+          </div>
+
+          <div class="mini-game" v-if="miniGame.type === 'mash'">
+            <p>快速点击按钮安抚并抱起猫咪！剩余 {{ miniGame.seconds }} 秒</p>
+            <div class="meter"><span class="fill" :style="{ width: mashPercent + '%' }"></span></div>
+            <button class="pixel-btn primary wide-action" @click="mash">轻轻抱起！ {{ miniGame.count }} / {{ miniGame.target }}</button>
+          </div>
+
+          <div class="mini-game" v-if="miniGame.type === 'qte'">
+            <p>按下空格键或按钮，让游标停在绿色区域！</p>
+            <div class="meter">
+              <span class="qte-perfect" :style="{ left: miniGame.zoneStart + '%', width: miniGame.zoneWidth + '%' }"></span>
+              <span class="qte-cursor" :style="{ left: miniGame.cursor + '%' }"></span>
+            </div>
+            <button class="pixel-btn primary wide-action" @click="resolveQte">现在关笼！ SPACE</button>
+          </div>
+
+          <div class="rescue-panel" v-if="encounter.captured">
+            <h3>救助成功！下一步安排</h3>
+            <div class="rescue-actions">
+              <button class="pixel-btn" @click="hospitalRescue">
+                送医治疗 / 手术
+              </button>
+              <button class="pixel-btn" :disabled="!canDirectIntake" @click="keepInCafe">接回店内</button>
+              <button class="pixel-btn primary" v-if="mustTransferFamily" @click="transferFamilyToOrganization">移交组织代养</button>
+              <button class="pixel-btn" @click="releaseCapturedCat">安全放归</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="modal-layer" v-if="adoption.open">
+      <section class="adoption-box">
+        <div class="encounter-top">
+          <strong>电脑 · 领养申请审核中心</strong>
+          <span>请出示证件</span>
+        </div>
+        <div class="adoption-grid">
+          <article class="application">
+            <h3>{{ adoption.application.name }} 的申请表</h3>
+            <p>住房：{{ adoption.application.home }}</p>
+            <p>窗户防护：{{ adoption.application.windowClaim }}</p>
+            <p>经济情况：{{ adoption.application.income }}</p>
+            <p>承诺：{{ adoption.application.promise }}</p>
+            <p><strong>请比对右侧现场照片，找出安全漏洞。</strong></p>
+          </article>
+          <canvas ref="adoptionCanvas" class="adoption-photo" width="336" height="274"></canvas>
+        </div>
+        <div class="rescue-actions" style="margin-top:14px">
+          <button class="pixel-btn primary" @click="reviewAdoption(true)">通过领养</button>
+          <button class="pixel-btn danger" @click="reviewAdoption(false)">拒绝领养</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="status-toast" v-if="toast">{{ toast }}</div>
+  </div>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script>
+    const { createApp, nextTick } = Vue;
+    const SAVE_KEY = "warm_paws_tnr_demo_save_v2";
+
+    const SOCIAL_POST = {
+      title: "在公园偶遇流浪猫！应该怎么救助？",
+      content: "在公园遇到了一窝流浪猫，一只玳瑁猫妈妈带着三只刚满月的小奶猫~小奶猫看起来有些营养不良，想给它们喂一点东西吃，应该怎么喂呢？后续应该怎么进行救助？"
+    };
+
+    const CORE_COMMENTS = [
+      {
+        id: 1,
+        type: "鼓励型",
+        content: "好心人！猫妈妈生小猫很辛苦的，你可以先买点幼猫粮和羊奶粉喂着，注意千万别喂牛奶哦！",
+        options: [
+          { text: "谢谢建议，我这就去买！", effect: { mentalHealth: 5, exp: 0, msg: "解锁【基础喂养知识】" } },
+          { text: "太麻烦了，我直接喂剩饭行吗？", effect: { mentalHealth: -2, exp: 0, msg: "警告：剩饭高盐高油，对猫咪身体不好！" } }
+        ]
+      },
+      {
+        id: 2,
+        type: "网暴/杠精型",
+        content: "又一个自我感动的‘伪善狂’！流浪猫把附近的鸟都抓光了，你救它们就是破坏生态！",
+        options: [
+          { text: "流浪猫也是受害者，我会带它们去绝育控制数量的。", effect: { mentalHealth: -5, exp: 10, msg: "承受了舆论压力，但学到了TNR知识" } },
+          { text: "（直接举报并拉黑）", effect: { mentalHealth: 2, exp: 0, msg: "少看负面评论，保持心情愉悦" } }
+        ]
+      },
+      {
+        id: 3,
+        type: "理智型",
+        content: "不领养不建议喂，不要让小猫重蹈覆辙，找专业的救助组织帮忙抓走绝育就好。",
+        options: [
+          { text: "放心~我会找救助组织帮忙的！谢谢！", effect: { mentalHealth: 3, exp: 10, msg: "理智沟通，获得了救助经验" } },
+          { text: "找救助组织要花钱吗？花钱的话我还是自己来吧。", effect: { mentalHealth: -3, exp: 0, msg: "救助资金的压力让你感到一丝迷茫" } }
+        ]
+      }
+    ];
+
+    const AMBIENT_COMMENTS = [
+      "猫妈妈产后也要补充营养，可以买点宠物用钙加进猫粮里~",
+      "最好用一次性碗，盯着小猫把粮吃完，把粮碗水碗及时丢掉，避免生虫变质。",
+      "不用这么大发善心，它们没饭吃的时候不也活着呢？给自己增加负担干什么。",
+      "我家鸟就被野猫咬死了！抵制喂养流浪猫！别的小动物的命不是命吗！",
+      "要喂就带回家喂啊！在公园里还破坏公园生态呢！"
+    ];
+
+    const CAT_COLORS = ["橘猫", "纯黑", "三花", "奶牛", "纯白", "蓝灰", "暹罗", "玳瑁", "浅色狸花"];
+    const ROAD = {
+      GRASS: "GRASS",
+      ROAD_H: "ROAD_H",
+      ROAD_V: "ROAD_V",
+      ROAD_CORNER_TL: "ROAD_CORNER_TL",
+      ROAD_CORNER_TR: "ROAD_CORNER_TR",
+      ROAD_CORNER_BL: "ROAD_CORNER_BL",
+      ROAD_CORNER_BR: "ROAD_CORNER_BR",
+      ROAD_CROSS: "ROAD_CROSS",
+      ROAD_T_UP: "ROAD_T_UP",
+      ROAD_T_DOWN: "ROAD_T_DOWN",
+      ROAD_T_LEFT: "ROAD_T_LEFT",
+      ROAD_T_RIGHT: "ROAD_T_RIGHT"
+    };
+    const TERRAIN = { PARK: "park", ALLEY: "alley" };
+    const TILE_SIZE = 40;
+    const MAP_COLS = 40;
+    const MAP_ROWS = 30;
+    const ROAD_ROWS = [6, 15, 24];
+    const ROAD_COLS = [8, 19, 30, 39];
+
+    function createGroundLayer() {
+      const roads = Array.from({ length: MAP_ROWS }, () => Array(MAP_COLS).fill(false));
+      ROAD_ROWS.forEach((row) => {
+        for (let x = 0; x < MAP_COLS; x += 1) roads[row][x] = true;
+      });
+      ROAD_COLS.forEach((col) => {
+        for (let y = 0; y < MAP_ROWS; y += 1) roads[y][col] = true;
+      });
+      for (let x = 8; x <= 30; x += 1) roads[28][x] = true;
+      for (let y = 24; y <= 28; y += 1) roads[y][8] = true;
+      for (let y = 24; y <= 28; y += 1) roads[y][30] = true;
+      const grid = Array.from({ length: MAP_ROWS }, () => Array(MAP_COLS).fill(ROAD.GRASS));
+      const connects = (x, y) => Boolean(roads[y] && roads[y][x]);
+      for (let y = 0; y < MAP_ROWS; y += 1) {
+        for (let x = 0; x < MAP_COLS; x += 1) {
+          if (!roads[y][x]) continue;
+          const up = connects(x, y - 1);
+          const right = connects(x + 1, y);
+          const down = connects(x, y + 1);
+          const left = connects(x - 1, y);
+          const connections = Number(up) + Number(right) + Number(down) + Number(left);
+          if (connections === 4) grid[y][x] = ROAD.ROAD_CROSS;
+          else if (connections === 3 && !up) grid[y][x] = ROAD.ROAD_T_UP;
+          else if (connections === 3 && !down) grid[y][x] = ROAD.ROAD_T_DOWN;
+          else if (connections === 3 && !left) grid[y][x] = ROAD.ROAD_T_LEFT;
+          else if (connections === 3 && !right) grid[y][x] = ROAD.ROAD_T_RIGHT;
+          else if (up && right) grid[y][x] = ROAD.ROAD_CORNER_BL;
+          else if (right && down) grid[y][x] = ROAD.ROAD_CORNER_TL;
+          else if (down && left) grid[y][x] = ROAD.ROAD_CORNER_TR;
+          else if (left && up) grid[y][x] = ROAD.ROAD_CORNER_BR;
+          else if (left || right) grid[y][x] = ROAD.ROAD_H;
+          else grid[y][x] = ROAD.ROAD_V;
+        }
+      }
+      return grid;
+    }
+
+    const GROUND_LAYER = createGroundLayer();
+    const CAT_ZONES = [
+      { terrain: TERRAIN.PARK, fromX: 10, toX: 17, fromY: 1, toY: 4 },
+      { terrain: TERRAIN.PARK, fromX: 20, toX: 28, fromY: 16, toY: 22 },
+      { terrain: TERRAIN.PARK, fromX: 10, toX: 17, fromY: 25, toY: 27 },
+      { terrain: TERRAIN.ALLEY, fromX: 10, toX: 17, fromY: 7, toY: 9 },
+      { terrain: TERRAIN.ALLEY, fromX: 32, toX: 37, fromY: 25, toY: 29 }
+    ];
+
+    const BUILDING_SIZE = { width: 186, height: 172 };
+    const OVERLAY_LAYER = [
+      { type: "building", asset: "cafe", label: "暖爪猫咖", gridX: 1.1, gridY: 0.3, width: 244, height: 228, collisionX: 91, collisionY: 208, collisionWidth: 62, collisionHeight: 16 },
+      { type: "building", asset: "hospital", label: "宠物医院", gridX: 24.5, gridY: 1.35, ...BUILDING_SIZE, collisionX: 68, collisionY: 157, collisionWidth: 50, collisionHeight: 14 },
+      { type: "building", asset: "station", label: "救助站", unlockFlag: "rescueStationUnlocked", gridX: 33.1, gridY: 1.25, ...BUILDING_SIZE, collisionX: 68, collisionY: 157, collisionWidth: 50, collisionHeight: 14 },
+      { type: "building", asset: "toolshop", label: "工具店", gridX: 1.2, gridY: 10.55, ...BUILDING_SIZE, collisionX: 68, collisionY: 157, collisionWidth: 50, collisionHeight: 14 },
+      { type: "building", asset: "convenience", label: "便利店", gridX: 10.2, gridY: 10.55, ...BUILDING_SIZE, collisionX: 68, collisionY: 157, collisionWidth: 50, collisionHeight: 14 },
+      { type: "building", asset: "bakery", label: "面包房", gridX: 33, gridY: 10.55, ...BUILDING_SIZE, collisionX: 68, collisionY: 157, collisionWidth: 50, collisionHeight: 14 },
+      { type: "building", asset: "flower", label: "花店", gridX: 1.2, gridY: 19.55, ...BUILDING_SIZE, collisionX: 68, collisionY: 157, collisionWidth: 50, collisionHeight: 14 },
+      { type: "building", asset: "bookstore", label: "书店", gridX: 11.1, gridY: 19.55, ...BUILDING_SIZE, collisionX: 68, collisionY: 157, collisionWidth: 50, collisionHeight: 14 },
+      { type: "building", asset: "police", label: "警局", gridX: 32.5, gridY: 19.55, ...BUILDING_SIZE, collisionX: 68, collisionY: 157, collisionWidth: 50, collisionHeight: 14 },
+
+      { type: "fence", gridX: 0.5, gridY: 5.2, width: 112, height: 29, collisionX: 0, collisionY: 18, collisionWidth: 112, collisionHeight: 11, atlas: { x: 35, y: 575, width: 156, height: 65 } },
+      { type: "fence", gridX: 4.8, gridY: 5.2, width: 96, height: 29, collisionX: 0, collisionY: 18, collisionWidth: 96, collisionHeight: 11, atlas: { x: 35, y: 575, width: 156, height: 65 } },
+      { type: "flowerbox", gridX: 0.9, gridY: 5.0, width: 65, height: 34, solid: false, atlas: { x: 1165, y: 454, width: 171, height: 72 } },
+      { type: "flowerbox", gridX: 5.2, gridY: 5.0, width: 65, height: 34, solid: false, atlas: { x: 1165, y: 454, width: 171, height: 72 } },
+
+      { type: "fountain", gridX: 20.7, gridY: 17.3, width: 116, height: 96, collisionX: 18, collisionY: 70, collisionWidth: 80, collisionHeight: 22, atlas: { x: 518, y: 790, width: 139, height: 111 } },
+      { type: "tree", gridX: 20.1, gridY: 19.8, width: 78, height: 96, collisionX: 25, collisionY: 81, collisionWidth: 30, collisionHeight: 13, atlas: { x: 1052, y: 563, width: 93, height: 87 } },
+      { type: "tree", gridX: 25.5, gridY: 18.7, width: 78, height: 96, collisionX: 25, collisionY: 81, collisionWidth: 30, collisionHeight: 13, atlas: { x: 1052, y: 563, width: 93, height: 87 } },
+      { type: "tree", gridX: 27.1, gridY: 21.0, width: 65, height: 83, collisionX: 21, collisionY: 69, collisionWidth: 25, collisionHeight: 12, atlas: { x: 982, y: 566, width: 72, height: 88 } },
+      { type: "shrub", gridX: 20.1, gridY: 16.5, width: 54, height: 43, solid: false, atlas: { x: 1278, y: 574, width: 66, height: 77 } },
+      { type: "shrub", gridX: 24.8, gridY: 16.9, width: 50, height: 39, solid: false, atlas: { x: 1278, y: 574, width: 66, height: 77 } },
+      { type: "flowerbox", gridX: 22.3, gridY: 21.8, width: 76, height: 38, solid: false, atlas: { x: 1165, y: 454, width: 171, height: 72 } },
+      { type: "flowerbox", gridX: 24.2, gridY: 21.6, width: 64, height: 34, solid: false, atlas: { x: 1165, y: 454, width: 171, height: 72 } },
+      { type: "bench", gridX: 20.0, gridY: 22.15, width: 78, height: 50, collisionX: 4, collisionY: 38, collisionWidth: 70, collisionHeight: 11, atlas: { x: 34, y: 452, width: 112, height: 86 } },
+      { type: "bench", gridX: 26.1, gridY: 22.1, width: 78, height: 50, collisionX: 4, collisionY: 38, collisionWidth: 70, collisionHeight: 11, atlas: { x: 34, y: 452, width: 112, height: 86 } },
+
+      { type: "lamp", gridX: 9.12, gridY: 6.12, width: 30, height: 67, collisionX: 10, collisionY: 59, collisionWidth: 10, collisionHeight: 8, atlas: { x: 348, y: 438, width: 40, height: 92 } },
+      { type: "lamp", gridX: 18.12, gridY: 6.12, width: 30, height: 67, collisionX: 10, collisionY: 59, collisionWidth: 10, collisionHeight: 8, atlas: { x: 348, y: 438, width: 40, height: 92 } },
+      { type: "lamp", gridX: 29.12, gridY: 6.12, width: 30, height: 67, collisionX: 10, collisionY: 59, collisionWidth: 10, collisionHeight: 8, atlas: { x: 348, y: 438, width: 40, height: 92 } },
+      { type: "lamp", gridX: 9.12, gridY: 15.12, width: 30, height: 67, collisionX: 10, collisionY: 59, collisionWidth: 10, collisionHeight: 8, atlas: { x: 348, y: 438, width: 40, height: 92 } },
+      { type: "lamp", gridX: 29.12, gridY: 15.12, width: 30, height: 67, collisionX: 10, collisionY: 59, collisionWidth: 10, collisionHeight: 8, atlas: { x: 348, y: 438, width: 40, height: 92 } },
+      { type: "lamp", gridX: 18.12, gridY: 24.12, width: 30, height: 67, collisionX: 10, collisionY: 59, collisionWidth: 10, collisionHeight: 8, atlas: { x: 348, y: 438, width: 40, height: 92 } },
+      { type: "bin", gridX: 9.95, gridY: 6.16, width: 28, height: 41, collisionX: 4, collisionY: 33, collisionWidth: 20, collisionHeight: 8, atlas: { x: 926, y: 459, width: 40, height: 76 } },
+      { type: "bin", gridX: 30.95, gridY: 15.16, width: 28, height: 41, collisionX: 4, collisionY: 33, collisionWidth: 20, collisionHeight: 8, atlas: { x: 926, y: 459, width: 40, height: 76 } },
+      { type: "sign", gridX: 20.15, gridY: 15.12, width: 42, height: 45, collisionX: 14, collisionY: 37, collisionWidth: 14, collisionHeight: 8, atlas: { x: 806, y: 675, width: 64, height: 72 } }
+    ];
+
+    const FALLBACK_IMAGE_SRC = "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Crect width='32' height='32' fill='%23f6d99b'/%3E%3Cpath d='M0 0L32 32M32 0L0 32' stroke='%23c16c54' stroke-width='4'/%3E%3C/svg%3E";
+    const failedAssetPaths = new Set();
+    function imageFrom(src) {
+      const image = new Image();
+      image.addEventListener("error", () => {
+        failedAssetPaths.add(src);
+        image.src = FALLBACK_IMAGE_SRC;
+      }, { once: true });
+      image.src = src;
+      return image;
+    }
+    const imgGrass = imageFrom("tile_grass.png");
+    const imgRoad = imageFrom("tile_road.png");
+    const imgCafe = imageFrom("shop_cat_cafe.png");
+    const imgHospital = imageFrom("hospital.png");
+    const imgTileset = imageFrom("tileset.png");
+    const imgConvenience = imageFrom("game_assets_complete/buildings/shop_convenience_store.png");
+    const imgBakery = imageFrom("game_assets_complete/buildings/shop_bakery.png");
+    const imgFlower = imageFrom("game_assets_complete/buildings/shop_flower_shop.png");
+    const imgBookstore = imageFrom("game_assets_complete/buildings/shop_bookstore.png");
+    const imgToolshop = imageFrom("game_assets_complete/buildings/workshop_tool_shop.png");
+    const imgPolice = imageFrom("game_assets_complete/buildings/police_station.png");
+    const imgStation = imageFrom("game_assets_complete/buildings/civic_hall.png");
+    const imgCharacterStand = imageFrom("cat_character_assets_extracted_fixed/character/character_stand.png");
+    const imgCharacterWalk1 = imageFrom("cat_character_assets_extracted_fixed/character/character_walk_1.png");
+    const imgCharacterWalk2 = imageFrom("cat_character_assets_extracted_fixed/character/character_walk_2.png");
+    const imgCharacterWalk3 = imageFrom("cat_character_assets_extracted_fixed/character/character_walk_3.png");
+    const CHARACTER_WALK_FRAMES = [imgCharacterStand, imgCharacterWalk1, imgCharacterWalk2, imgCharacterWalk3];
+    const CAT_ASSET_KEYS = ["orange_tabby", "black", "calico", "tuxedo", "white", "gray", "siamese", "tortoiseshell", "cream_tabby"];
+    const CAT_POSE_FILES = [
+      { friendly: "orange_tabby_sleep", alert: "orange_tabby_stretch" },
+      { friendly: "black_loaf", alert: "black_look_up" },
+      { friendly: "calico_sleep", alert: "calico_wave" },
+      { friendly: "tuxedo_loaf", alert: "tuxedo_look_up" },
+      { friendly: "white_loaf", alert: "white_look_up" },
+      { friendly: "gray_loaf", alert: "gray_sit_side" },
+      { friendly: "siamese_loaf", alert: "siamese_stretch" },
+      { friendly: "tortoiseshell_loaf", alert: "tortoiseshell_peek" },
+      { friendly: "cream_tabby_sleep", alert: "cream_tabby_play" }
+    ];
+    const CAT_POSE_IMAGES = CAT_POSE_FILES.map((poses) => {
+      const friendly = imageFrom("cat_character_assets_extracted_fixed/cats/" + poses.friendly + ".png");
+      const alert = imageFrom("cat_character_assets_extracted_fixed/cats/" + poses.alert + ".png");
+      return { friendly, alert };
+    });
+    const imgCafeMap = imageFrom("Cat_coffee_map.png");
+    const imgBar = imageFrom("bar.png");
+    const imgMachineSheet = imageFrom("machine_assets_split/machine_sheet_transparent.png");
+    const imgCatBed = imageFrom("cafe_cat_assets_split/cat_supplies/cat_cave_bed.png");
+    const CAT_WORK_IMAGES = CAT_ASSET_KEYS.map((key) => imageFrom("cat_character_assets_extracted_fixed/cats/" + key + "_walk.png"));
+    const ROOM_IMAGES = {
+      play: imageFrom("cat_cafe_room_areas/cat_play_area.png"),
+      dormitory: imageFrom("cat_cafe_room_areas/cat_dormitory.png"),
+      nursery: imageFrom("cat_cafe_room_areas/nursery_room.png"),
+      isolation: imageFrom("cat_cafe_room_areas/isolation_room.png")
+    };
+    const INDOOR_HITBOXES = [
+      { room: "PLAY_AREA", label: "PLAY", x: 12, y: 12, width: 168, height: 132 },
+      { room: "DORMITORY", label: "DORM", x: 184, y: 12, width: 121, height: 132 },
+      { room: "NURSERY", label: "BABY", x: 309, y: 12, width: 158, height: 132 },
+      { room: "ISOLATION", label: "CARE", x: 469, y: 12, width: 123, height: 132 },
+      { room: "GUEST_AREA", label: "GUEST", x: 20, y: 145, width: 386, height: 120 },
+      { room: "BAR_COUNTER", label: "BAR", x: 410, y: 120, width: 302, height: 145 }
+    ];
+    const MACHINE_BBOX = {
+      coffee_machine: [44, 44, 334, 353], milk_foamer: [427, 90, 242, 290],
+      cold_drink_station: [708, 52, 304, 336], tea_station: [1045, 110, 365, 270],
+      blender: [76, 402, 177, 280], oven: [351, 431, 326, 262],
+      toaster: [733, 448, 252, 229], stove: [1061, 491, 266, 185],
+      fridge: [42, 693, 249, 348], dessert_counter: [301, 718, 378, 321],
+      fryer: [701, 727, 274, 305], prep_counter: [992, 722, 421, 328]
+    };
+    const MACHINE_RESOURCE_IDS = [
+      "coffee_machine", "milk_foamer", "cold_drink_station", "tea_station", "blender", "oven",
+      "toaster", "stove", "fridge", "dessert_counter", "fryer", "prep_counter"
+    ];
+    const PRODUCT_RESOURCE_IDS = [
+      "coffee_espresso", "coffee_latte", "coffee_paw_cappuccino", "coffee_mocha", "coffee_iced_coffee",
+      "coffee_matcha_latte", "drink_lemon_tea", "drink_fruit_tea_pot", "drink_hot_chocolate",
+      "drink_berry_soda", "drink_strawberry_milkshake", "drink_chocolate_frappe", "pastry_croissant",
+      "pastry_butter_toast", "dessert_blueberry_cheesecake", "dessert_strawberry_shortcake",
+      "dessert_matcha_roll_cake", "dessert_caramel_pudding", "dessert_cookies_plate",
+      "dessert_berry_parfait", "dessert_strawberry_donut", "food_sandwich_plate"
+    ];
+    const INVENTORY_ICON_PATHS = {
+      coffee_bean: "ingredient_assets_corrected/ingredients/coffee_beans_bowl.png",
+      milk: "ingredient_assets_corrected/ingredients/milk_bottle.png",
+      flour: "ingredient_assets_corrected/ingredients/flour_bowl.png",
+      egg: "ingredient_assets_corrected/ingredients/eggs_tray.png",
+      butter: "ingredient_assets_corrected/ingredients/butter_cubes.png",
+      bread: "cafe_cat_assets_split/coffee_assets/pastry_butter_toast.png",
+      cheese: "ingredient_assets_corrected/ingredients/cream_mixing_bowl.png",
+      cream: "ingredient_assets_corrected/ingredients/whipped_cream_bowl.png",
+      chocolate: "ingredient_assets_corrected/ingredients/chocolate_bar.png",
+      sugar: "ingredient_assets_corrected/ingredients/sugar_cubes_bowl.png",
+      syrup: "ingredient_assets_corrected/ingredients/syrup_bottle.png",
+      ice: "ingredient_assets_corrected/ingredients/milk_cup.png",
+      matcha_powder: "ingredient_assets_corrected/ingredients/cocoa_powder_plate.png",
+      tea_leaf: "ingredient_assets_corrected/ingredients/coffee_beans.png",
+      lemon: "ingredient_assets_corrected/ingredients/orange_juice_pitcher.png",
+      berry: "ingredient_assets_corrected/ingredients/blueberries.png",
+      strawberry: "ingredient_assets_corrected/ingredients/strawberry_jam_jar.png",
+      blueberry_jam: "ingredient_assets_corrected/ingredients/blueberry_jam_jar.png",
+      vegetable: "ingredient_assets_corrected/ingredients/orange_juice_pitcher.png",
+      caramel: "ingredient_assets_corrected/ingredients/strawberry_syrup_bottle.png",
+      cat_cookie: "cafe_cat_assets_split/coffee_assets/dessert_cookies_plate.png",
+      cat_treat: "cafe_cat_assets_split/cat_supplies/cat_treats_bag.png",
+      cat_toy: "cafe_cat_assets_split/cat_supplies/cat_feather_toy.png",
+      cat_food: "cafe_cat_assets_split/cat_supplies/cat_dry_food_bag.png",
+      prescription_food: "cafe_cat_assets_split/cat_supplies/cat_wet_food_can.png"
+    };
+    const MACHINE_IMAGES = MACHINE_RESOURCE_IDS.reduce((images, id) => {
+      images[id] = imageFrom("machine_assets_split/machine_assets/" + id + ".png");
+      return images;
+    }, {});
+    const PRODUCT_IMAGES = PRODUCT_RESOURCE_IDS.reduce((images, id) => {
+      images[id] = imageFrom("cafe_cat_assets_split/coffee_assets/" + id + ".png");
+      return images;
+    }, {});
+    const INVENTORY_IMAGES = Object.entries(INVENTORY_ICON_PATHS).reduce((images, [key, src]) => {
+      images[key] = imageFrom(src);
+      return images;
+    }, {});
+    const ALL_INGREDIENT_FILES = [
+      "blueberries", "blueberry_jam_jar", "butter_board", "butter_cubes", "chocolate_bar",
+      "cocoa_powder_plate", "coffee_beans", "coffee_beans_bowl", "coffee_grinder", "cream_mixing_bowl",
+      "eggs_tray", "flour_bowl", "honey_bottle", "honey_dispenser", "milk_bottle", "milk_cup",
+      "milk_pitcher", "orange_juice_pitcher", "strawberry_jam_jar", "strawberry_syrup_bottle",
+      "sugar_bag", "sugar_cubes_bowl", "syrup_bottle", "whipped_cream_bowl", "whipped_cream_can"
+    ].map((file) => imageFrom("ingredient_assets_corrected/ingredients/" + file + ".png"));
+    const CAT_SUPPLY_FILES = [
+      "cat_auto_feeder", "cat_carrier", "cat_cave_bed", "cat_collar_bow_blue", "cat_collar_pink",
+      "cat_dry_food_bag", "cat_feather_toy", "cat_fish_toy", "cat_food_bowl", "cat_grooming_brush",
+      "cat_litter_box", "cat_play_tunnel", "cat_scratching_post", "cat_teaser_wand", "cat_toy_mouse",
+      "cat_treats_bag", "cat_treats_jar", "cat_water_bowl", "cat_wet_food_can", "cat_wicker_bed", "cat_yarn_ball"
+    ].map((file) => imageFrom("cafe_cat_assets_split/cat_supplies/" + file + ".png"));
+    const ALL_STAFF_IMAGES = ["nia", "mabel", "oliver", "sophia", "clara", "leo", "emma"].flatMap((staff) =>
+      ["stand", "walk_1", "walk_2", "walk_3", "walk_4", "work", "feed_cat", "clean_litter"]
+        .map((pose) => imageFrom("staff_assets_split/staff_assets/" + staff + "_" + pose + ".png"))
+    );
+    const STAFF_RENDER_IMAGES = {
+      nia: { stand: imageFrom("staff_assets_split/staff_assets/nia_stand.png"), work: imageFrom("staff_assets_split/staff_assets/nia_work.png") },
+      oliver: { stand: imageFrom("staff_assets_split/staff_assets/oliver_stand.png"), work: imageFrom("staff_assets_split/staff_assets/oliver_work.png") }
+    };
+    const BUILDING_IMAGES = { cafe: imgCafe, hospital: imgHospital, station: imgStation, convenience: imgConvenience, bakery: imgBakery, flower: imgFlower, bookstore: imgBookstore, toolshop: imgToolshop, police: imgPolice };
+    const MAP_IMAGES = [
+      imgGrass, imgRoad, imgCafe, imgHospital, imgTileset, imgConvenience, imgBakery, imgFlower,
+      imgBookstore, imgToolshop, imgPolice, imgStation, ...CHARACTER_WALK_FRAMES,
+      ...CAT_POSE_IMAGES.flatMap((poses) => [poses.friendly, poses.alert]), ...CAT_WORK_IMAGES, imgCafeMap, imgBar, imgMachineSheet, imgCatBed,
+      ...Object.values(ROOM_IMAGES), ...Object.values(MACHINE_IMAGES), ...Object.values(PRODUCT_IMAGES),
+      ...Object.values(INVENTORY_IMAGES), ...ALL_INGREDIENT_FILES, ...CAT_SUPPLY_FILES, ...ALL_STAFF_IMAGES,
+      ...Object.values(STAFF_RENDER_IMAGES).flatMap((poses) => [poses.stand, poses.work])
+    ];
+    const ROAD_ATLAS = Object.freeze({
+      straight: { x: 35, y: 30, width: 110, height: 156 },
+      cross: { x: 816, y: 30, width: 142, height: 156 },
+      tee: { x: 668, y: 30, width: 126, height: 156 },
+      curve: { x: 816, y: 30, width: 142, height: 156 }
+    });
+    const PHONE_MESSAGES = [
+      { from: "me", text: "您好，我刚在公园看到流浪猫家庭，想科学地帮助它们。" },
+      { from: "org", text: "谢谢你愿意求助。第一步请只投喂幼猫粮和清水，禁止牛奶与剩饭。" },
+      { from: "me", text: "我明白了。遇到需要医疗或无法安置的猫咪怎么办？" },
+      { from: "org", text: "我们会在小镇开放救助站。任务【科学喂养第一步】已发送：救助并送医一只猫咪。" }
+    ];
+    const ADOPTION_TEMPLATES = [
+      {
+        id: "SAFE_WINDOW",
+        name: "林女士",
+        home: "自住房，两室一厅",
+        windowClaim: "全屋封网，阳台封窗",
+        income: "稳定工作，可承担医疗费用",
+        promise: "接受定期回访，不散养不弃养",
+        safe: true,
+        photo: { net: true, openWindow: false }
+      },
+      {
+        id: "OPEN_BALCONY",
+        name: "吴先生",
+        home: "高层公寓，带开放阳台",
+        windowClaim: "全屋封网，绝不会让猫跑出去",
+        income: "收入稳定",
+        promise: "会照顾猫咪一生",
+        safe: false,
+        photo: { net: false, openWindow: true }
+      }
+    ];
+
+    const INVENTORY_CATALOG = [
+      { key: "coffee_bean", name: "咖啡豆", price: 6, icon: "ingredient_assets_corrected/ingredients/coffee_beans_bowl.png" },
+      { key: "milk", name: "牛奶", price: 5, icon: "ingredient_assets_corrected/ingredients/milk_bottle.png" },
+      { key: "flour", name: "面粉", price: 3, icon: "ingredient_assets_corrected/ingredients/flour_bowl.png" },
+      { key: "egg", name: "鸡蛋", price: 4, icon: "ingredient_assets_corrected/ingredients/eggs_tray.png" },
+      { key: "butter", name: "黄油", price: 5, icon: "ingredient_assets_corrected/ingredients/butter_cubes.png" },
+      { key: "bread", name: "吐司面包", price: 4, icon: "cafe_cat_assets_split/coffee_assets/pastry_butter_toast.png" },
+      { key: "cheese", name: "芝士", price: 7, icon: "ingredient_assets_corrected/ingredients/cream_mixing_bowl.png" },
+      { key: "cream", name: "奶油", price: 6, icon: "ingredient_assets_corrected/ingredients/whipped_cream_bowl.png" },
+      { key: "chocolate", name: "巧克力", price: 7, icon: "ingredient_assets_corrected/ingredients/chocolate_bar.png" },
+      { key: "sugar", name: "砂糖", price: 2, icon: "ingredient_assets_corrected/ingredients/sugar_cubes_bowl.png" },
+      { key: "syrup", name: "糖浆", price: 4, icon: "ingredient_assets_corrected/ingredients/syrup_bottle.png" },
+      { key: "ice", name: "冰块", price: 2, icon: "ingredient_assets_corrected/ingredients/milk_cup.png" },
+      { key: "matcha_powder", name: "抹茶粉", price: 8, icon: "ingredient_assets_corrected/ingredients/cocoa_powder_plate.png" },
+      { key: "tea_leaf", name: "红茶叶", price: 5, icon: "ingredient_assets_corrected/ingredients/coffee_beans.png" },
+      { key: "lemon", name: "柠檬", price: 4, icon: "ingredient_assets_corrected/ingredients/orange_juice_pitcher.png" },
+      { key: "berry", name: "混合莓果", price: 7, icon: "ingredient_assets_corrected/ingredients/blueberries.png" },
+      { key: "strawberry", name: "草莓", price: 7, icon: "ingredient_assets_corrected/ingredients/strawberry_jam_jar.png" },
+      { key: "blueberry_jam", name: "蓝莓果酱", price: 8, icon: "ingredient_assets_corrected/ingredients/blueberry_jam_jar.png" },
+      { key: "vegetable", name: "生菜蔬果", price: 4, icon: "ingredient_assets_corrected/ingredients/orange_juice_pitcher.png" },
+      { key: "caramel", name: "焦糖酱", price: 5, icon: "ingredient_assets_corrected/ingredients/strawberry_syrup_bottle.png" },
+      { key: "cat_cookie", name: "猫爪曲奇", price: 6, icon: "cafe_cat_assets_split/coffee_assets/dessert_cookies_plate.png" },
+      { key: "cat_treat", name: "猫条", price: 12, icon: "cafe_cat_assets_split/cat_supplies/cat_treats_bag.png" },
+      { key: "cat_toy", name: "猫玩具", price: 18, icon: "cafe_cat_assets_split/cat_supplies/cat_feather_toy.png" },
+      { key: "cat_food", name: "普通猫粮", price: 15, icon: "cafe_cat_assets_split/cat_supplies/cat_dry_food_bag.png" },
+      { key: "prescription_food", name: "专属处方粮", price: 38, icon: "cafe_cat_assets_split/cat_supplies/cat_wet_food_can.png" }
+    ];
+
+    const MACHINE_TABLE = [
+      { id: "coffee_machine", name: "咖啡机", function: "制作浓缩咖啡及咖啡基底" },
+      { id: "milk_foamer", name: "奶泡机", function: "制作拿铁、卡布奇诺、热牛奶类饮品" },
+      { id: "cold_drink_station", name: "冷饮台", function: "制作冰咖啡、苏打、果茶等冷饮" },
+      { id: "tea_station", name: "茶饮台", function: "制作红茶、水果茶等茶饮" },
+      { id: "blender", name: "搅拌机", function: "制作奶昔、冰沙" },
+      { id: "oven", name: "烤箱", function: "制作蛋糕、曲奇、可颂等烘焙品" },
+      { id: "toaster", name: "烤面包机", function: "制作吐司类轻食" },
+      { id: "stove", name: "小炉灶", function: "加热布丁、热巧等" },
+      { id: "fridge", name: "冷藏柜", function: "冷藏布丁、芭菲、奶油类甜品" },
+      { id: "dessert_counter", name: "甜品操作台", function: "组装蛋糕、甜品、装饰品" },
+      { id: "fryer", name: "油炸锅", function: "制作甜甜圈等炸制甜品" },
+      { id: "prep_counter", name: "备餐台", function: "制作三明治、轻食拼盘" }
+    ];
+
+    const MENU_RECIPES = [
+      { id: "coffee_espresso", name: "浓缩咖啡", ingredients: { coffee_bean: 2 }, machines: ["coffee_machine"], craft_time_sec: 10, unlock_stage: "cafe_start", price: 42 },
+      { id: "coffee_latte", name: "爱心拿铁", ingredients: { espresso_shot: 1, milk: 2 }, machines: ["coffee_machine", "milk_foamer"], craft_time_sec: 18, unlock_stage: "cafe_start", price: 68 },
+      { id: "coffee_paw_cappuccino", name: "猫爪卡布奇诺", ingredients: { espresso_shot: 1, milk: 1, cream: 1 }, machines: ["coffee_machine", "milk_foamer"], craft_time_sec: 22, unlock_stage: "cat_cafe", price: 82 },
+      { id: "coffee_mocha", name: "猫猫摩卡", ingredients: { espresso_shot: 1, milk: 1, chocolate: 1, cream: 1, cat_cookie: 1 }, machines: ["coffee_machine", "milk_foamer"], craft_time_sec: 25, unlock_stage: "cat_cafe", price: 106 },
+      { id: "coffee_iced_coffee", name: "冰咖啡", ingredients: { espresso_shot: 1, ice: 2, syrup: 1 }, machines: ["coffee_machine", "cold_drink_station"], craft_time_sec: 18, unlock_stage: "cafe_start", price: 65 },
+      { id: "coffee_matcha_latte", name: "抹茶拿铁", ingredients: { matcha_powder: 1, milk: 2, sugar: 1 }, machines: ["milk_foamer"], craft_time_sec: 20, unlock_stage: "cafe_advanced", price: 76 },
+      { id: "drink_lemon_tea", name: "柠檬红茶", ingredients: { tea_leaf: 1, lemon: 1, sugar: 1 }, machines: ["tea_station"], craft_time_sec: 15, unlock_stage: "cafe_start", price: 52 },
+      { id: "drink_fruit_tea_pot", name: "水果茶壶", ingredients: { tea_leaf: 1, berry: 1, lemon: 1, syrup: 1 }, machines: ["tea_station"], craft_time_sec: 24, unlock_stage: "cafe_advanced", price: 88 },
+      { id: "drink_hot_chocolate", name: "热巧克力", ingredients: { chocolate: 2, milk: 1, cream: 1 }, machines: ["stove", "milk_foamer"], craft_time_sec: 22, unlock_stage: "cafe_advanced", price: 84 },
+      { id: "drink_berry_soda", name: "莓果苏打", ingredients: { berry: 2, lemon: 1, ice: 1, syrup: 1 }, machines: ["cold_drink_station"], craft_time_sec: 20, unlock_stage: "season_summer", price: 78 },
+      { id: "drink_strawberry_milkshake", name: "草莓奶昔", ingredients: { strawberry: 2, milk: 1, cream: 1, ice: 1 }, machines: ["blender"], craft_time_sec: 24, unlock_stage: "cafe_advanced", price: 92 },
+      { id: "drink_chocolate_frappe", name: "巧克力猫猫冰沙", ingredients: { chocolate: 1, milk: 1, cream: 1, ice: 2, cat_cookie: 1 }, machines: ["blender"], craft_time_sec: 26, unlock_stage: "cat_cafe", price: 105 },
+      { id: "pastry_croissant", name: "可颂", ingredients: { flour: 2, butter: 2, egg: 1 }, machines: ["oven"], craft_time_sec: 35, unlock_stage: "cafe_start", price: 64 },
+      { id: "pastry_butter_toast", name: "黄油吐司", ingredients: { bread: 1, butter: 1, sugar: 1, cat_cookie: 1 }, machines: ["toaster"], craft_time_sec: 18, unlock_stage: "cat_cafe", price: 66 },
+      { id: "dessert_blueberry_cheesecake", name: "蓝莓芝士蛋糕", ingredients: { egg: 1, flour: 2, cream: 1, cheese: 1, blueberry_jam: 1 }, machines: ["oven", "dessert_counter"], craft_time_sec: 45, unlock_stage: "cafe_advanced", price: 132 },
+      { id: "dessert_strawberry_shortcake", name: "草莓奶油蛋糕", ingredients: { egg: 1, flour: 2, cream: 2, strawberry: 2 }, machines: ["oven", "dessert_counter"], craft_time_sec: 48, unlock_stage: "cafe_advanced", price: 138 },
+      { id: "dessert_matcha_roll_cake", name: "抹茶卷", ingredients: { egg: 1, flour: 2, cream: 1, matcha_powder: 1, sugar: 1 }, machines: ["oven", "dessert_counter"], craft_time_sec: 42, unlock_stage: "cafe_advanced", price: 122 },
+      { id: "dessert_caramel_pudding", name: "焦糖布丁", ingredients: { egg: 2, milk: 1, sugar: 1, caramel: 1, cat_cookie: 1 }, machines: ["stove", "fridge"], craft_time_sec: 40, unlock_stage: "cat_cafe", price: 96 },
+      { id: "dessert_cookies_plate", name: "猫猫曲奇盘", ingredients: { flour: 2, butter: 1, sugar: 1, egg: 1, cat_cookie: 1 }, machines: ["oven"], craft_time_sec: 32, unlock_stage: "cat_cafe", price: 82 },
+      { id: "dessert_berry_parfait", name: "莓果芭菲", ingredients: { cream: 2, berry: 2, syrup: 1, cat_cookie: 1 }, machines: ["dessert_counter", "fridge"], craft_time_sec: 28, unlock_stage: "cat_cafe", price: 104 },
+      { id: "dessert_strawberry_donut", name: "草莓甜甜圈", ingredients: { flour: 2, egg: 1, sugar: 1, strawberry: 1, cream: 1 }, machines: ["fryer", "dessert_counter"], craft_time_sec: 38, unlock_stage: "cafe_advanced", price: 108 },
+      { id: "food_sandwich_plate", name: "轻食三明治", ingredients: { bread: 2, cheese: 1, vegetable: 1, butter: 1 }, machines: ["prep_counter"], craft_time_sec: 22, unlock_stage: "cafe_start", price: 72 }
+    ];
+
+    const STAFF_CANDIDATES = [
+      { id: "nia", name: "妮娅", hireCost: 500 },
+      { id: "oliver", name: "奥利弗", hireCost: 800 }
+    ];
+
+    function createInventory() {
+      return INVENTORY_CATALOG.reduce((inventory, item) => {
+        if (item.key === "cat_treat" || item.key === "cat_toy") inventory[item.key] = 5;
+        else if (item.key === "cat_food") inventory[item.key] = 10;
+        else if (item.key === "prescription_food") inventory[item.key] = 3;
+        else inventory[item.key] = 20;
+        return inventory;
+      }, {});
+    }
+
+    function waitForImage(image) {
+      if (image.complete && image.naturalWidth) return Promise.resolve(image);
+      return new Promise((resolve, reject) => {
+        image.addEventListener("load", () => resolve(image), { once: true });
+        image.addEventListener("error", () => reject(new Error("图片加载失败：" + image.src)), { once: true });
+      });
+    }
+
+    function createStoredStray(id, x, y, vulnerability) {
+      return {
+        ID: id,
+        colorType: vulnerability ? "幼年狸花" : "橘猫",
+        x,
+        y,
+        age: vulnerability ? "kitten" : "adult",
+        ageDays: vulnerability ? 38 : 240,
+        gender: Math.random() < 0.5 ? "female" : "male",
+        survivalSkill: vulnerability ? 26 : 66,
+        satiety: vulnerability ? 58 : 85,
+        health: vulnerability ? 72 : 90,
+        diseases: vulnerability ? ["营养不良"] : [],
+        specialStatus: "none"
+      };
+    }
+
+    function defaultSave() {
+      return {
+        playerState: { money: 3000, exp: 0, mentalHealth: 100, stamina: 100, inventory: createInventory() },
+        shopState: {
+          level: 1,
+          cleanliness: 100,
+          maxCats: 3,
+          maxCapacity: 3,
+          guestSeatCapacity: 3,
+          currentCats: [],
+          quarantineCats: [],
+          nurseryCats: [],
+          reviewScore: 5,
+          rawMaterials: 100,
+          socialReputation: 0,
+          revenueBuffer: 0,
+          passiveTipBuffer: 0,
+          nurseryCaredToday: false,
+          staffSlots: [
+            { id: "SLOT-1", unlockLevel: 3, hireCost: 500, hired: false, staffId: "nia", job: null },
+            { id: "SLOT-2", unlockLevel: 6, hireCost: 800, hired: false, staffId: "oliver", job: null }
+          ],
+          completedOrders: 0
+        },
+        progress: { phase: "intro", commentIndex: 0, knowledge: [], shutdown: false },
+        world: {
+          day: 1,
+          player: { x: 20, y: 15, direction: "down", isMoving: false, frameIndex: 0, tickCounter: 0 },
+          cooldownSteps: 0,
+          cleanedToday: false,
+          rescueStationUnlocked: false,
+          strayCats: [
+            createStoredStray("STRAY-A", 14, 3, true),
+            createStoredStray("STRAY-B", 24, 19, false),
+            createStoredStray("STRAY-C", 34, 27, true)
+          ],
+          nestPois: []
+        },
+        clock: { totalSeconds: 0, secondsIntoDay: 0 },
+        facilities: { isolationUnlocked: false, nurseryUnlocked: false },
+        phone: { step: 0, completed: false, inbox: [] },
+        quest: { current: "处理网络求助帖", feedingComplete: false },
+        hospitalCases: [],
+        recoveryCats: [],
+        collaborationJobs: [],
+        adoptionEvents: [],
+        currentRoom: "SHOP_MAIN",
+        scene: { supermarketOpen: false },
+        bar: { orders: [], machineBusy: {}, serial: 0 },
+        automation: { blocked: false, missing: [], servedOrders: 0, incomeBuffer: 0, expBuffer: 0 },
+        notices: [{ text: "欢迎来到暖爪镇。先回应一条网络求助帖吧。", level: "normal" }]
+      };
+    }
+
+    function restoreSave() {
+      const base = defaultSave();
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return base;
+        const stored = JSON.parse(raw);
+        return {
+          playerState: {
+            ...base.playerState,
+            ...stored.playerState,
+            inventory: { ...base.playerState.inventory, ...(stored.playerState?.inventory || {}) }
+          },
+          shopState: {
+            ...base.shopState,
+            ...stored.shopState,
+            maxCapacity: stored.shopState?.maxCapacity ?? stored.shopState?.maxCats ?? base.shopState.maxCapacity,
+            currentCats: stored.shopState?.currentCats || [],
+            quarantineCats: stored.shopState?.quarantineCats || [],
+            nurseryCats: stored.shopState?.nurseryCats || [],
+            staffSlots: (stored.shopState?.staffSlots || base.shopState.staffSlots).map((slot, index) => ({
+              ...base.shopState.staffSlots[index],
+              ...slot
+            }))
+          },
+          progress: { ...base.progress, ...stored.progress, knowledge: stored.progress?.knowledge || [] },
+          world: {
+            ...base.world,
+            ...stored.world,
+            player: { ...base.world.player, ...stored.world?.player },
+            strayCats: stored.world?.strayCats || base.world.strayCats,
+            nestPois: stored.world?.nestPois || []
+          },
+          clock: { ...base.clock, ...stored.clock },
+          facilities: { ...base.facilities, ...stored.facilities },
+          phone: { ...base.phone, ...stored.phone, inbox: stored.phone?.inbox || [] },
+          quest: { ...base.quest, ...stored.quest },
+          hospitalCases: stored.hospitalCases || [],
+          recoveryCats: stored.recoveryCats || [],
+          collaborationJobs: stored.collaborationJobs || [],
+          adoptionEvents: stored.adoptionEvents || [],
+          currentRoom: stored.currentRoom || ({
+            SHOP: "SHOP_MAIN",
+            BAR_COUNTER: "BAR_COUNTER",
+            GUEST_AREA: "GUEST_AREA",
+            CAT_PLAY_AREA: "PLAY_AREA",
+            ISOLATION_ROOM: "ISOLATION",
+            NURSERY_ROOM: "NURSERY",
+            DORMITORY: "DORMITORY"
+          }[stored.scene?.current] || "SHOP_MAIN"),
+          scene: { ...base.scene, supermarketOpen: false },
+          bar: { ...base.bar, ...stored.bar, orders: stored.bar?.orders || [], machineBusy: stored.bar?.machineBusy || {} },
+          automation: { ...base.automation, ...stored.automation, missing: stored.automation?.missing || [] },
+          notices: Array.isArray(stored.notices) ? stored.notices : base.notices
+        };
+      } catch (error) {
+        return base;
+      }
+    }
+
+    createApp({
+      data() {
+        const save = restoreSave();
+        return {
+          ...save,
+          socialPost: SOCIAL_POST,
+          coreComments: CORE_COMMENTS,
+          phoneMessages: PHONE_MESSAGES,
+          inventoryCatalog: INVENTORY_CATALOG,
+          machineTable: MACHINE_TABLE,
+          staffCandidates: STAFF_CANDIDATES,
+          bullets: [],
+          bulletTimer: null,
+          toast: "",
+          toastTimer: null,
+          assetsReady: false,
+          assetError: false,
+          mapAnimation: null,
+          sceneAnimation: null,
+          shopAnimation: null,
+          barAnimation: null,
+          roomAnimation: null,
+          heldDirections: new Map(),
+          movementAt: 0,
+          camera: { x: 0, y: 0 },
+          globalTimer: null,
+          crisisNotified: false,
+          feedMenuOpen: false,
+          visualMotion: {
+            active: false,
+            fromX: save.world.player.x,
+            fromY: save.world.player.y,
+            toX: save.world.player.x,
+            toY: save.world.player.y,
+            startedAt: 0,
+            duration: 170,
+            walkingUntil: 0
+          },
+          encounter: {
+            waiting: false,
+            open: false,
+            terrain: null,
+            cat: null,
+            captured: false,
+            dialog: ""
+          },
+          adoption: { open: false, cat: null, application: null },
+          miniGame: {
+            type: "none",
+            count: 0,
+            target: 0,
+            seconds: 0,
+            timer: null,
+            cursor: 0,
+            direction: 1,
+            zoneStart: 36,
+            zoneWidth: 22,
+            speed: 1.8,
+            loop: null
+          }
+        };
+      },
+      computed: {
+        playerLevel() {
+          return Math.max(1, Math.floor(this.playerState.exp / 100) + 1);
+        },
+        staminaCap() {
+          return this.playerState.mentalHealth < 60 ? 80 : 100;
+        },
+        dayClock() {
+          const left = Math.max(0, 600 - this.clock.secondsIntoDay);
+          const minutes = String(Math.floor(left / 60)).padStart(2, "0");
+          const seconds = String(left % 60).padStart(2, "0");
+          return minutes + ":" + seconds;
+        },
+        activeComment() {
+          return this.coreComments[this.progress.commentIndex];
+        },
+        isClosed() {
+          return this.progress.shutdown || this.playerState.mentalHealth < 60;
+        },
+        stageTitle() {
+          if (this.progress.phase === "intro" || this.progress.phase === "comments") return "阶段 1 · 网络舆论";
+          if (this.progress.phase === "dm") return "阶段 1 · 私信救助协会";
+          if (this.isClosed) return "暖爪猫咖 · 停业通知";
+          if (this.progress.phase === "shop" && this.currentRoom === "BAR_COUNTER") return "猫咖吧台 · 手动配餐";
+          if (this.progress.phase === "shop") return "阶段 3 · 暖爪猫咖经营";
+          return "阶段 2 · 暖爪镇地图探索";
+        },
+        phaseLabel() {
+          if (this.progress.phase === "intro" || this.progress.phase === "comments") return "STORY";
+          if (this.progress.phase === "dm") return "PHONE";
+          if (this.isClosed) return "REST";
+          if (this.progress.phase === "shop" && this.currentRoom === "BAR_COUNTER") return "BAR_COUNTER";
+          if (this.progress.phase === "shop") return "SHOP";
+          return "MAP";
+        },
+        reversedNotices() {
+          return [...this.notices].reverse();
+        },
+        mashPercent() {
+          return this.miniGame.target ? Math.min(100, this.miniGame.count / this.miniGame.target * 100) : 0;
+        },
+        crisisActive() {
+          return this.shopState.cleanliness < 50
+            || this.shopState.currentCats.some((cat) => cat.satiety <= 20)
+            || this.shopState.quarantineCats.some((cat) => cat.satiety <= 20)
+            || this.shopState.nurseryCats.some((cat) => cat.satiety <= 20);
+        },
+        crisisText() {
+          if (this.shopState.cleanliness < 50) return "洁净度过低，请尽快回店清洁！";
+          return "店内猫咪正在挨饿，请尽快补充原料！";
+        },
+        mustTransferFamily() {
+          return Boolean(this.encounter.cat?.familyMission && this.playerLevel < 5);
+        },
+        canDirectIntake() {
+          if (!this.encounter.cat || this.mustTransferFamily) return false;
+          if (this.isContagious(this.encounter.cat)) return this.facilities.isolationUnlocked;
+          if (this.shopState.currentCats.length >= this.shopState.maxCapacity) return false;
+          return true;
+        },
+        hiredStaffCount() {
+          return this.shopState.staffSlots.filter((slot) => slot.hired).length;
+        },
+        dutyCats() {
+          return this.shopState.currentCats.filter((cat) => cat.status === "WORKING");
+        },
+        restingCats() {
+          return this.shopState.currentCats.filter((cat) => cat.status === "RESTING");
+        },
+        catTipRate() {
+          return this.dutyCats.reduce((bonus, cat) => bonus + (cat.mood <= 0 ? 0 : cat.mood < 50 ? 0.04 : 0.08), 0);
+        },
+        canFeedCurrentRoom() {
+          return ["GUEST_AREA", "PLAY_AREA", "ISOLATION", "NURSERY", "DORMITORY"].includes(this.currentRoom);
+        },
+        nextBedCost() {
+          return 360 + Math.max(0, this.shopState.maxCapacity - 3) * 180;
+        },
+        indoorRoomTitle() {
+          return {
+            GUEST_AREA: "客座区",
+            PLAY_AREA: "猫咪玩乐区",
+            ISOLATION: "隔离室",
+            NURSERY: "育幼室",
+            DORMITORY: "猫咪宿舍"
+          }[this.currentRoom] || "暖爪猫咖";
+        }
+      },
+      mounted() {
+        this.shopState.currentCats = this.shopState.currentCats.map((cat) => this.normalizeCat(cat));
+        this.shopState.quarantineCats = this.shopState.quarantineCats.map((cat) => this.normalizeCat(cat));
+        this.shopState.nurseryCats = this.shopState.nurseryCats.map((cat) => this.normalizeCat(cat));
+        this.recoveryCats = this.recoveryCats.map((cat) => this.normalizeCat(cat));
+        this.hospitalCases = this.hospitalCases.map((item) => ({ ...item, cat: this.normalizeCat(item.cat) }));
+        this.collaborationJobs = this.collaborationJobs.map((item) => ({ ...item, cat: this.normalizeCat(item.cat) }));
+        this.world.strayCats = this.world.strayCats.map((cat) => this.normalizeCat(cat));
+        this.shopState.staffSlots.forEach((slot) => {
+          if (slot.job && !slot.job.recipe) slot.job = null;
+        });
+        if (this.progress.phase === "map" && !this.phone.completed) this.progress.phase = "dm";
+        else if (this.progress.phase === "map") this.currentRoom = "SHOP_MAIN";
+        this.preloadAssets();
+        this.globalTimer = setInterval(this.globalTick, 1000);
+        window.addEventListener("keydown", this.onKeydown);
+        window.addEventListener("keyup", this.onKeyup);
+        window.addEventListener("blur", this.stopMoving);
+        if (this.progress.phase === "comments") this.startBullets();
+        if (this.progress.phase === "shop") nextTick(this.resumeIndoorLoop);
+        if (this.isClosed) this.progress.shutdown = true;
+      },
+      beforeUnmount() {
+        window.removeEventListener("keydown", this.onKeydown);
+        window.removeEventListener("keyup", this.onKeyup);
+        window.removeEventListener("blur", this.stopMoving);
+        this.stopBullets();
+        cancelAnimationFrame(this.mapAnimation);
+        cancelAnimationFrame(this.sceneAnimation);
+        cancelAnimationFrame(this.shopAnimation);
+        cancelAnimationFrame(this.barAnimation);
+        cancelAnimationFrame(this.roomAnimation);
+        clearInterval(this.globalTimer);
+        this.clearMiniGame();
+      },
+      methods: {
+        persist() {
+          localStorage.setItem(SAVE_KEY, JSON.stringify({
+            playerState: this.playerState,
+            shopState: this.shopState,
+            progress: this.progress,
+            world: this.world,
+            clock: this.clock,
+            facilities: this.facilities,
+            phone: this.phone,
+            quest: this.quest,
+            hospitalCases: this.hospitalCases,
+            recoveryCats: this.recoveryCats,
+            collaborationJobs: this.collaborationJobs,
+            adoptionEvents: this.adoptionEvents,
+            currentRoom: this.currentRoom,
+            scene: this.scene,
+            bar: this.bar,
+            automation: this.automation,
+            notices: this.notices.slice(-40)
+          }));
+        },
+        notify(message, level = "normal") {
+          this.notices.push({ text: message, level });
+          if (this.notices.length > 40) this.notices.shift();
+          this.toast = message;
+          clearTimeout(this.toastTimer);
+          this.toastTimer = setTimeout(() => { this.toast = ""; }, 2800);
+          this.persist();
+        },
+        normalizeCat(cat) {
+          const normalized = Object.assign({
+            satiety: 80,
+            hunger: 80,
+            survivalSkill: cat.age === "kitten" ? 28 : 58,
+            diseases: [],
+            ageDays: cat.age === "kitten" ? 45 : 240,
+            vaccineShots: 0,
+            isNeutered: false,
+            specialStatus: "none",
+            familyMission: false,
+            status: cat.onDuty ? "WORKING" : "RESTING",
+            consecutiveWorkDays: 0,
+            mood: 100,
+            careRecoverySeconds: 0,
+            careFood: null,
+            name: cat.colorType || "待取名猫咪",
+            draftName: cat.name || cat.colorType || ""
+          }, cat);
+          if (normalized.status !== "WORKING" && normalized.status !== "RESTING") {
+            normalized.status = normalized.onDuty ? "WORKING" : "RESTING";
+          }
+          normalized.mood = Math.max(0, Math.min(100, Number.isFinite(normalized.mood) ? normalized.mood : 100));
+          normalized.satiety = normalized.satiety ?? normalized.hunger ?? 80;
+          normalized.hunger = normalized.satiety;
+          normalized.name = (normalized.name || normalized.colorType || "待取名猫咪").slice(0, 12);
+          normalized.draftName = normalized.name;
+          delete normalized.onDuty;
+          delete normalized.mustRest;
+          delete normalized.workedToday;
+          return normalized;
+        },
+        isContagious(cat) {
+          return (cat.diseases || []).some((disease) => disease === "猫瘟" || disease === "皮肤病/猫癣");
+        },
+        diseaseText(cat) {
+          const diseases = cat.diseases || [];
+          return diseases.length ? diseases.join("、") : "健康";
+        },
+        secondsLeft(dueSecond) {
+          const left = Math.max(0, dueSecond - this.clock.totalSeconds);
+          const minutes = String(Math.floor(left / 60)).padStart(2, "0");
+          const seconds = String(left % 60).padStart(2, "0");
+          return minutes + ":" + seconds;
+        },
+        ingredientName(key) {
+          const item = INVENTORY_CATALOG.find((entry) => entry.key === key);
+          return item ? item.name : key;
+        },
+        ingredientAsset(key) {
+          return INVENTORY_ICON_PATHS[key] || INVENTORY_ICON_PATHS.cat_cookie;
+        },
+        productAsset(id) {
+          return "cafe_cat_assets_split/coffee_assets/" + id + ".png";
+        },
+        staffAsset(id, pose) {
+          return "staff_assets_split/staff_assets/" + id + "_" + pose + ".png";
+        },
+        staffName(id) {
+          const staff = STAFF_CANDIDATES.find((candidate) => candidate.id === id);
+          return staff ? staff.name : id;
+        },
+        unlockedMenu() {
+          return MENU_RECIPES.filter((recipe) => {
+            if (recipe.unlock_stage === "cafe_start") return true;
+            if (recipe.unlock_stage === "cat_cafe") return this.shopState.currentCats.length > 0 || this.playerLevel >= 2;
+            if (recipe.unlock_stage === "cafe_advanced") return this.playerLevel >= 3;
+            return this.playerLevel >= 4;
+          });
+        },
+        requirementsFor(items, addOn) {
+          const required = {};
+          items.forEach((recipe) => {
+            Object.entries(recipe.ingredients).forEach(([key, quantity]) => {
+              const inventoryKey = key === "espresso_shot" ? "coffee_bean" : key;
+              const amount = key === "espresso_shot" ? quantity * 2 : quantity;
+              required[inventoryKey] = (required[inventoryKey] || 0) + amount;
+            });
+          });
+          if (addOn) required[addOn.key] = (required[addOn.key] || 0) + 1;
+          return required;
+        },
+        missingFor(required) {
+          return Object.entries(required)
+            .filter(([key, quantity]) => (this.playerState.inventory[key] || 0) < quantity)
+            .map(([key]) => key);
+        },
+        consumeRequirements(required) {
+          Object.entries(required).forEach(([key, quantity]) => {
+            this.playerState.inventory[key] = Math.max(0, this.playerState.inventory[key] - quantity);
+          });
+        },
+        orderMachines(items) {
+          return [...new Set(items.flatMap((recipe) => recipe.machines))];
+        },
+        createCustomerOrder() {
+          const menu = this.unlockedMenu();
+          const first = menu[Math.floor(Math.random() * menu.length)];
+          const items = [first];
+          if (menu.length > 1 && Math.random() < 0.38) {
+            let second = menu[Math.floor(Math.random() * menu.length)];
+            while (second.id === first.id) second = menu[Math.floor(Math.random() * menu.length)];
+            items.push(second);
+          }
+          const addOn = Math.random() < 0.3
+            ? (Math.random() < 0.5
+              ? { key: "cat_treat", name: "猫条", price: 45 }
+              : { key: "cat_toy", name: "猫玩具", price: 68 })
+            : null;
+          this.bar.serial += 1;
+          return {
+            id: "ORDER-" + Date.now() + "-" + this.bar.serial,
+            serial: String(this.bar.serial).padStart(3, "0"),
+            items,
+            addOn,
+            patience: 100,
+            status: "waiting",
+            shortage: [],
+            remaining: 0,
+            machines: []
+          };
+        },
+        summonBarCustomer() {
+          if (this.bar.orders.length >= 2) return;
+          this.bar.orders.push(this.createCustomerOrder());
+          this.persist();
+        },
+        machineBusy(machineId) {
+          return (this.bar.machineBusy[machineId] || 0) > this.clock.totalSeconds;
+        },
+        startCraftOrder(order) {
+          const required = this.requirementsFor(order.items, order.addOn);
+          const missing = this.missingFor(required);
+          if (missing.length) {
+            order.shortage = missing;
+            this.notify("吧台无法开工，原料短缺：" + missing.map((key) => this.ingredientName(key)).join("、") + "。", "danger");
+            return;
+          }
+          order.shortage = [];
+          order.machines = this.orderMachines(order.items);
+          const congested = order.machines.some((machineId) => this.machineBusy(machineId));
+          const baseTime = order.items.reduce((total, recipe) => total + recipe.craft_time_sec, 0);
+          order.remaining = Math.ceil(baseTime * (congested ? 1.5 : 1));
+          order.status = "crafting";
+          this.consumeRequirements(required);
+          order.machines.forEach((machineId) => {
+            this.bar.machineBusy[machineId] = Math.max(
+              this.bar.machineBusy[machineId] || 0,
+              this.clock.totalSeconds + order.remaining
+            );
+          });
+          if (congested) this.notify("设备排队中，本单制作时间延长至 1.5 倍。");
+          this.persist();
+        },
+        runBarSecond() {
+          if (this.progress.shutdown) return;
+          const timedOut = [];
+          this.bar.orders.forEach((order) => {
+            order.patience = Math.max(0, order.patience - (order.status === "ready" ? 2.4 : 1.15));
+            if (order.status === "crafting") {
+              order.remaining = Math.max(0, order.remaining - 1);
+              if (order.remaining === 0) order.status = "ready";
+            }
+            if (order.patience <= 0) timedOut.push(order);
+          });
+          timedOut.forEach((order) => {
+            this.bar.orders = this.bar.orders.filter((item) => item.id !== order.id);
+            this.shopState.reviewScore = Math.max(0, this.shopState.reviewScore - 0.35);
+            this.notify("顾客等待超时，留下愤怒评价并离店。评分 -0.35。", "danger");
+          });
+          if (!this.bar.orders.length) this.summonBarCustomer();
+        },
+        submitOrder(order) {
+          if (order.status !== "ready") return;
+          const baseRevenue = order.items.reduce((total, item) => total + item.price, 0) + (order.addOn ? order.addOn.price : 0);
+          const revenue = Math.round(baseRevenue * (1 + this.catTipRate));
+          const tip = Math.round(revenue * (order.patience / 100) * 0.18);
+          this.playerState.money += revenue + tip;
+          this.playerState.exp += Math.max(3, Math.ceil(revenue / 24));
+          this.shopState.completedOrders += 1;
+          this.bar.orders = this.bar.orders.filter((item) => item.id !== order.id);
+          this.notify("订单提交成功，收入 ¥" + revenue + "，耐心小费 ¥" + tip + "（猫咪陪伴加成 " + Math.round(this.catTipRate * 100) + "%）。");
+          this.applyCatPurchaseCare(order.addOn);
+          if (this.bar.orders.length < 1) this.summonBarCustomer();
+          this.persist();
+        },
+        applyCatPurchaseCare(addOn) {
+          if (!addOn || !this.dutyCats.length) return;
+          const cat = this.dutyCats[Math.floor(Math.random() * this.dutyCats.length)];
+          if (addOn.key === "cat_toy") {
+            const recovery = 3 + Math.floor(Math.random() * 6);
+            cat.mood = Math.min(100, cat.mood + recovery);
+            this.notify("顾客赠送玩具给 " + cat.name + "，心情 +" + recovery + "。");
+          } else if (addOn.key === "cat_treat") {
+            const recovery = 8 + Math.floor(Math.random() * 9);
+            cat.satiety = Math.min(100, cat.satiety + recovery);
+            cat.hunger = cat.satiety;
+            this.notify("顾客投喂猫条给 " + cat.name + "，饱食 +" + recovery + "。");
+          }
+        },
+        hireStaff(index) {
+          const slot = this.shopState.staffSlots[index];
+          if (!slot || slot.hired || this.playerLevel < slot.unlockLevel) return;
+          if (this.playerState.money < slot.hireCost) {
+            this.notify("雇佣 " + this.staffName(slot.staffId) + " 需要 ¥" + slot.hireCost + "。");
+            return;
+          }
+          this.playerState.money -= slot.hireCost;
+          slot.hired = true;
+          this.notify(this.staffName(slot.staffId) + " 正式上岗，MAP / SHOP 场景将自动处理订单。");
+          this.persist();
+        },
+        runAutomationSecond() {
+          if (this.progress.shutdown) return;
+          if (this.progress.phase === "shop" && this.currentRoom === "BAR_COUNTER") return;
+          const staff = this.shopState.staffSlots.filter((slot) => slot.hired);
+          if (!staff.length) {
+            this.automation.blocked = false;
+            this.automation.missing = [];
+            return;
+          }
+          const missing = new Set();
+          staff.forEach((slot) => {
+            if (slot.job) {
+              const duration = slot.job.duration || slot.job.recipe.craft_time_sec;
+              this.automation.incomeBuffer += slot.job.revenue / duration;
+              this.automation.expBuffer += slot.job.exp / duration;
+              const moneyGain = Math.floor(this.automation.incomeBuffer);
+              const expGain = Math.floor(this.automation.expBuffer);
+              if (moneyGain > 0) {
+                this.playerState.money += moneyGain;
+                this.automation.incomeBuffer -= moneyGain;
+              }
+              if (expGain > 0) {
+                this.playerState.exp += expGain;
+                this.automation.expBuffer -= expGain;
+              }
+              slot.job.remaining -= 1;
+              if (slot.job.remaining <= 0) {
+                this.shopState.completedOrders += 1;
+                this.automation.servedOrders += 1;
+                this.applyCatPurchaseCare(slot.job.addOn);
+                slot.job = null;
+              }
+              return;
+            }
+            const menu = this.unlockedMenu();
+            const recipe = menu[Math.floor(Math.random() * menu.length)];
+            const addOn = Math.random() < 0.3
+              ? (Math.random() < 0.5 ? { key: "cat_treat", price: 45 } : { key: "cat_toy", price: 68 })
+              : null;
+            const required = this.requirementsFor([recipe], addOn);
+            this.missingFor(required).forEach((key) => missing.add(key));
+            if (missing.size) return;
+            this.consumeRequirements(required);
+            slot.job = {
+              recipe,
+              remaining: recipe.craft_time_sec,
+              duration: recipe.craft_time_sec,
+              revenue: Math.round((recipe.price + (addOn ? addOn.price : 0)) * (1 + this.catTipRate)),
+              exp: Math.max(3, Math.ceil(recipe.price / 25)),
+              addOn
+            };
+          });
+          ["coffee_bean", "milk"].forEach((key) => {
+            if (this.playerState.inventory[key] <= 0) missing.add(key);
+          });
+          this.automation.missing = [...missing];
+          this.automation.blocked = this.automation.missing.length > 0;
+        },
+        advancePhone() {
+          if (this.phone.step < this.phoneMessages.length - 1) {
+            this.phone.step += 1;
+            this.persist();
+            return;
+          }
+          this.phone.completed = true;
+          this.world.rescueStationUnlocked = true;
+          this.quest.current = "科学喂养第一步：救助并送医一只猫咪";
+          this.progress.phase = "map";
+          this.currentRoom = "SHOP_MAIN";
+          this.phone.inbox.push({ id: Date.now(), text: "救助站已在地图上开放，需要时可移交猫咪。" });
+          this.notify("新手任务已领取，地图解锁【救助站】。");
+          nextTick(this.startMapLoop);
+        },
+        goShop() {
+          this.stopMoving(true);
+          this.progress.phase = "shop";
+          this.currentRoom = "SHOP_MAIN";
+          this.scene.supermarketOpen = false;
+          this.persist();
+          nextTick(this.startShopLoop);
+        },
+        goMap() {
+          if (this.isClosed) return;
+          this.progress.phase = "map";
+          this.scene.supermarketOpen = false;
+          this.persist();
+          nextTick(this.startMapLoop);
+        },
+        openSupermarket() {
+          this.stopMoving(true);
+          this.scene.supermarketOpen = true;
+          this.persist();
+        },
+        closeSupermarket() {
+          this.scene.supermarketOpen = false;
+          this.automation.missing = this.automation.missing.filter((key) => this.playerState.inventory[key] <= 0);
+          if (!this.automation.missing.length) this.automation.blocked = false;
+          this.persist();
+        },
+        buyStock(item, amount) {
+          const cost = item.price * amount;
+          if (this.playerState.money < cost) {
+            this.notify("资金不足，无法采购 " + item.name + "。");
+            return;
+          }
+          this.playerState.money -= cost;
+          this.playerState.inventory[item.key] += amount;
+          if (this.automation.missing.includes(item.key) && this.playerState.inventory[item.key] > 0) {
+            this.automation.missing = this.automation.missing.filter((key) => key !== item.key);
+            this.automation.blocked = this.automation.missing.length > 0;
+          }
+          this.notify("便利店进货：" + item.name + " +" + amount + "，资金 -" + cost + "。");
+          this.persist();
+        },
+        openBarCounter() {
+          this.currentRoom = "BAR_COUNTER";
+          this.feedMenuOpen = false;
+          if (!this.bar.orders.length) this.summonBarCustomer();
+          this.persist();
+          nextTick(this.startBarLoop);
+        },
+        leaveBarCounter() {
+          this.returnToLobby();
+        },
+        switchRoom(target) {
+          if (target === "NURSERY" && !this.facilities.nurseryUnlocked) {
+            this.notify("育幼室尚未建设，请先完成解锁。");
+            return;
+          }
+          if (target === "ISOLATION" && !this.facilities.isolationUnlocked) {
+            this.notify("隔离室尚未建设，请先完成解锁。");
+            return;
+          }
+          if (target === "BAR_COUNTER") {
+            this.openBarCounter();
+            return;
+          }
+          cancelAnimationFrame(this.shopAnimation);
+          cancelAnimationFrame(this.barAnimation);
+          cancelAnimationFrame(this.roomAnimation);
+          this.currentRoom = target;
+          this.feedMenuOpen = false;
+          this.persist();
+          nextTick(target === "SHOP_MAIN" ? this.startShopLoop : this.startRoomLoop);
+        },
+        returnToLobby() {
+          cancelAnimationFrame(this.barAnimation);
+          cancelAnimationFrame(this.roomAnimation);
+          this.currentRoom = "SHOP_MAIN";
+          this.feedMenuOpen = false;
+          this.persist();
+          nextTick(this.startShopLoop);
+        },
+        resumeIndoorLoop() {
+          if (this.currentRoom === "BAR_COUNTER") this.startBarLoop();
+          else if (this.currentRoom === "SHOP_MAIN") this.startShopLoop();
+          else this.startRoomLoop();
+        },
+        rescueNestPoi() {
+          if (!this.world.nestPois.length) return;
+          if (this.playerState.money < 80) {
+            this.notify("购买幼猫奶膏与猫妈叫声设备需要 ¥80，资金不足。");
+            return;
+          }
+          this.playerState.money -= 80;
+          const poi = this.world.nestPois.shift();
+          const kitten = this.normalizeCat({
+            ID: "NEST-KIT-" + Date.now(),
+            rowIdx: 2,
+            spriteKey: CAT_ASSET_KEYS[2],
+            colorType: "三花幼猫",
+            age: "kitten",
+            ageDays: 35,
+            gender: Math.random() < 0.5 ? "male" : "female",
+            personality: "wary",
+            bond: 12,
+            health: Math.max(18, poi.health),
+            satiety: 32,
+            survivalSkill: 20,
+            diseases: ["营养不良"],
+            specialStatus: poi.status === "濒死虚弱" ? "trauma" : "none"
+          });
+          this.hospitalCases.push({
+            id: "MED-NEST-" + Date.now(),
+            cat: kitten,
+            treatment: "幼猫急救 / 补液观察",
+            dueSecond: this.clock.totalSeconds + 180
+          });
+          this.playerState.exp += 20;
+          this.notify("你携带特殊物资赶到猫巢，收尾诱捕成功并紧急送医。资金 -80，EXP +20。");
+          this.persist();
+        },
+        globalTick() {
+          if (this.progress.phase !== "map" && this.progress.phase !== "shop") return;
+          this.clock.totalSeconds += 1;
+          this.clock.secondsIntoDay += 1;
+          this.runCafeSecond();
+          if (this.progress.phase === "shop" && this.currentRoom === "BAR_COUNTER") this.runBarSecond();
+          else this.runAutomationSecond();
+          this.evolveStraysSecond();
+          this.processTreatmentTimers();
+          this.processCollaborationTimers();
+          if (this.crisisActive && !this.crisisNotified) {
+            this.crisisNotified = true;
+            this.notify("⚠ 店铺危机警报：" + this.crisisText, "danger");
+          } else if (!this.crisisActive) {
+            this.crisisNotified = false;
+          }
+          if (this.clock.secondsIntoDay >= 600) this.nextDay("夜晚自动结算");
+          this.persist();
+        },
+        runCafeSecond() {
+          this.shopState.cleanliness = Math.max(0, this.shopState.cleanliness - 0.1);
+          const indoor = [...this.shopState.currentCats, ...this.shopState.quarantineCats, ...this.shopState.nurseryCats];
+          indoor.forEach((cat) => {
+            cat.satiety = Math.max(0, (cat.satiety ?? 80) - 0.1);
+            cat.hunger = cat.satiety;
+            if (cat.careRecoverySeconds > 0) {
+              cat.careRecoverySeconds -= 1;
+              cat.health = Math.min(100, (cat.health ?? 70) + (cat.careFood === "prescription_food" ? 0.08 : 0.04));
+            } else if (cat.satiety <= 1) {
+              cat.specialStatus = "虚弱";
+              cat.health = Math.max(1, (cat.health ?? 70) - 0.05);
+            }
+          });
+          if (!this.progress.shutdown && this.catTipRate > 0) {
+            this.shopState.passiveTipBuffer += 0.8 * this.catTipRate;
+            const passiveTip = Math.floor(this.shopState.passiveTipBuffer);
+            if (passiveTip > 0) {
+              this.playerState.money += passiveTip;
+              this.shopState.passiveTipBuffer -= passiveTip;
+            }
+          }
+          const infectious = [...this.shopState.currentCats, ...this.shopState.quarantineCats].filter((cat) => this.isContagious(cat));
+          infectious.forEach((source) => {
+            if (this.shopState.quarantineCats.includes(source)) return;
+            this.shopState.currentCats.forEach((target) => {
+              if (target.ID !== source.ID && !(target.diseases || []).length && Math.random() < 0.1) {
+                target.diseases = [source.diseases[0]];
+                target.status = "RESTING";
+                this.notify("传染危机：" + target.colorType + " 被大厅内病猫传染了 " + source.diseases[0] + "！", "danger");
+              }
+            });
+          });
+        },
+        evolveStraysSecond() {
+          this.world.strayCats.forEach((cat) => {
+            if (cat.survivalSkill >= 40) return;
+            cat.satiety = Math.max(0, cat.satiety - 0.1);
+            if (cat.satiety < 35) cat.health = Math.max(1, cat.health - 0.08);
+            if (cat.health <= 1) cat.specialStatus = "濒死虚弱";
+          });
+          this.world.nestPois.forEach((poi) => {
+            poi.health = Math.max(1, poi.health - 0.2);
+            if (poi.health <= 1) poi.status = "濒死虚弱";
+          });
+        },
+        processTreatmentTimers() {
+          const completed = this.hospitalCases.filter((item) => item.dueSecond <= this.clock.totalSeconds);
+          this.hospitalCases = this.hospitalCases.filter((item) => item.dueSecond > this.clock.totalSeconds);
+          completed.forEach((item) => {
+            const fatal = (item.cat.diseases || []).includes("猫瘟") ? 0.45 : (item.cat.diseases || []).length ? 0.12 : 0;
+            if (Math.random() < fatal) {
+              const loss = Math.max(8, 30 - 2 * (this.playerLevel - 1));
+              this.playerState.mentalHealth = Math.max(0, this.playerState.mentalHealth - loss);
+              this.notify("治疗失败：" + item.cat.colorType + " 没能撑过疾病。心理健康 -" + loss + "。", "danger");
+              this.checkShutdown();
+              return;
+            }
+            item.cat.diseases = [];
+            item.cat.health = Math.min(100, item.cat.health + 35);
+            if (item.cat.age === "adult") item.cat.isNeutered = true;
+            this.recoveryCats.push(item.cat);
+            this.playerState.exp += 22;
+            this.quest.feedingComplete = true;
+            this.notify("医院通知：" + item.cat.colorType + " 治疗完成，已进入待安置区。EXP +22。");
+          });
+        },
+        processCollaborationTimers() {
+          const arrived = this.collaborationJobs.filter((job) => job.dueSecond <= this.clock.totalSeconds);
+          this.collaborationJobs = this.collaborationJobs.filter((job) => job.dueSecond > this.clock.totalSeconds);
+          arrived.forEach((job) => {
+            const cat = this.normalizeCat(job.cat);
+            this.playerState.exp += 16;
+            this.hospitalCases.push({
+              id: "MED-HELP-" + Date.now(),
+              cat,
+              treatment: "协作捕获后检疫 / 手术",
+              dueSecond: this.clock.totalSeconds + 180
+            });
+            this.notify("协会志愿者到场，100% 完成捕获并送医：" + cat.colorType + "。EXP +16。");
+          });
+        },
+        typeClass(type) {
+          return type.replace("/", "");
+        },
+        openComments() {
+          this.progress.phase = "comments";
+          this.notify("你打开了评论区，网络上的声音涌了过来。");
+          this.startBullets();
+        },
+        startBullets() {
+          if (this.bulletTimer) return;
+          this.spawnBullet();
+          this.bulletTimer = setInterval(this.spawnBullet, 2100);
+        },
+        stopBullets() {
+          clearInterval(this.bulletTimer);
+          this.bulletTimer = null;
+          this.bullets = [];
+        },
+        spawnBullet() {
+          if (this.progress.phase !== "comments") return;
+          const bullet = {
+            id: Date.now() + Math.random(),
+            text: AMBIENT_COMMENTS[Math.floor(Math.random() * AMBIENT_COMMENTS.length)],
+            top: 8 + Math.floor(Math.random() * 127),
+            duration: 10 + Math.random() * 4
+          };
+          this.bullets.push(bullet);
+          setTimeout(() => {
+            this.bullets = this.bullets.filter((item) => item.id !== bullet.id);
+          }, bullet.duration * 1000);
+        },
+        answerComment(option) {
+          this.playerState.mentalHealth += option.effect.mentalHealth;
+          this.playerState.exp += option.effect.exp;
+          if (option.effect.msg.includes("基础喂养知识") && !this.progress.knowledge.includes("基础喂养知识")) {
+            this.progress.knowledge.push("基础喂养知识");
+          }
+          if (option.effect.msg.includes("TNR知识") && !this.progress.knowledge.includes("TNR知识")) {
+            this.progress.knowledge.push("TNR知识");
+          }
+          const mental = option.effect.mentalHealth >= 0 ? "+" + option.effect.mentalHealth : option.effect.mentalHealth;
+          const exp = option.effect.exp ? "，EXP +" + option.effect.exp : "";
+          this.notify("心理健康 " + mental + exp + "：" + option.effect.msg);
+          this.progress.commentIndex += 1;
+          if (this.progress.commentIndex >= this.coreComments.length) {
+            this.stopBullets();
+            this.progress.phase = "dm";
+            this.notify("评论处理完毕。手机收到一条来自流浪动物协会的私信。");
+          }
+          this.checkShutdown();
+          this.persist();
+        },
+        async preloadAssets() {
+          try {
+            await Promise.all(MAP_IMAGES.map(waitForImage));
+            this.assetsReady = true;
+            if (failedAssetPaths.size) {
+              this.assetError = true;
+              this.notify("有 " + failedAssetPaths.size + " 个图片素材无法读取，已启用像素占位图，其他场景仍可正常显示。", "danger");
+            }
+            if (this.progress.phase === "map" && !this.isClosed) nextTick(this.startMapLoop);
+            if (this.progress.phase === "shop" && !this.isClosed) {
+              nextTick(this.resumeIndoorLoop);
+            }
+          } catch (error) {
+            this.assetError = true;
+            this.notify("地图素材载入失败，请确认 PNG 文件与 index.html 位于同一目录。");
+          }
+        },
+        startShopLoop() {
+          if (!this.assetsReady) return;
+          cancelAnimationFrame(this.shopAnimation);
+          cancelAnimationFrame(this.roomAnimation);
+          cancelAnimationFrame(this.barAnimation);
+          const draw = (time) => {
+            if (this.progress.phase === "shop" && this.currentRoom === "SHOP_MAIN" && !this.isClosed) {
+              this.drawShopLobby(time);
+              this.shopAnimation = requestAnimationFrame(draw);
+            }
+          };
+          this.shopAnimation = requestAnimationFrame(draw);
+        },
+        drawShopLobby(time) {
+          const canvas = this.$refs.shopCanvas;
+          if (!canvas) return;
+          const ctx = canvas.getContext("2d");
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(imgCafeMap, 0, 0, canvas.width, canvas.height);
+          ctx.globalAlpha = 0.18;
+          ctx.drawImage(ROOM_IMAGES.play, 12, 16, 166, 125);
+          ctx.drawImage(ROOM_IMAGES.dormitory, 185, 22, 118, 118);
+          if (this.facilities.nurseryUnlocked) ctx.drawImage(ROOM_IMAGES.nursery, 310, 16, 155, 124);
+          if (this.facilities.isolationUnlocked) ctx.drawImage(ROOM_IMAGES.isolation, 470, 16, 120, 120);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = "rgba(255,228,160,.26)";
+          ctx.fillRect(420, 134, 292, 130);
+          ctx.drawImage(imgBar, 430, 146, 260, 106);
+          ctx.fillStyle = "#fff3c9";
+          ctx.font = "bold 13px monospace";
+          ctx.fillText("BAR COUNTER", 510, 158);
+          this.shopState.staffSlots.filter((slot) => slot.hired).forEach((slot, index) => {
+            const image = STAFF_RENDER_IMAGES[slot.staffId][slot.job ? "work" : "stand"];
+            const bob = slot.job ? Math.sin(time / 130 + index) * 2 : 0;
+            ctx.drawImage(image, 492 + index * 74, 164 + bob, 55, 78);
+          });
+          ctx.drawImage(INVENTORY_IMAGES.cat_treat, 451, 207, 35, 37);
+          ctx.drawImage(INVENTORY_IMAGES.cat_toy, 650, 209, 36, 34);
+          ctx.save();
+          ctx.strokeStyle = "rgba(255, 244, 201, .88)";
+          ctx.fillStyle = "rgba(63, 46, 49, .72)";
+          ctx.lineWidth = 2;
+          ctx.font = "bold 10px monospace";
+          INDOOR_HITBOXES.forEach((zone) => {
+            ctx.strokeRect(zone.x, zone.y, zone.width, zone.height);
+            ctx.fillRect(zone.x + 5, zone.y + 5, 42, 16);
+            ctx.fillStyle = "#fff3c9";
+            ctx.fillText(zone.label, zone.x + 9, zone.y + 17);
+            ctx.fillStyle = "rgba(63, 46, 49, .72)";
+          });
+          ctx.restore();
+        },
+        onShopCanvasClick(event) {
+          const canvas = this.$refs.shopCanvas;
+          if (!canvas) return;
+          const rect = canvas.getBoundingClientRect();
+          const x = (event.clientX - rect.left) * (canvas.width / rect.width);
+          const y = (event.clientY - rect.top) * (canvas.height / rect.height);
+          const room = INDOOR_HITBOXES.find((zone) =>
+            x >= zone.x && x <= zone.x + zone.width && y >= zone.y && y <= zone.y + zone.height
+          );
+          if (room) this.switchRoom(room.room);
+        },
+        startRoomLoop() {
+          if (!this.assetsReady) return;
+          cancelAnimationFrame(this.roomAnimation);
+          cancelAnimationFrame(this.shopAnimation);
+          cancelAnimationFrame(this.barAnimation);
+          const draw = (time) => {
+            if (this.progress.phase === "shop" && this.currentRoom !== "SHOP_MAIN" && this.currentRoom !== "BAR_COUNTER" && !this.isClosed) {
+              this.drawIndoorRoom(time);
+              this.roomAnimation = requestAnimationFrame(draw);
+            }
+          };
+          this.roomAnimation = requestAnimationFrame(draw);
+        },
+        drawIndoorRoom(time) {
+          const canvas = this.$refs.roomCanvas;
+          if (!canvas) return;
+          const ctx = canvas.getContext("2d");
+          ctx.imageSmoothingEnabled = false;
+          const background = {
+            PLAY_AREA: ROOM_IMAGES.play,
+            ISOLATION: ROOM_IMAGES.isolation,
+            NURSERY: ROOM_IMAGES.nursery,
+            DORMITORY: ROOM_IMAGES.dormitory,
+            GUEST_AREA: imgCafeMap
+          }[this.currentRoom] || imgCafeMap;
+          ctx.drawImage(background, 0, 0, canvas.width, canvas.height);
+          let cats = [];
+          let dormSlots = [];
+          if (this.currentRoom === "PLAY_AREA") cats = this.dutyCats;
+          else if (this.currentRoom === "DORMITORY") {
+            const columns = Math.min(5, Math.max(3, Math.ceil(Math.sqrt(this.shopState.maxCapacity * 1.35))));
+            const rows = Math.ceil(this.shopState.maxCapacity / columns);
+            const bedWidth = Math.min(110, Math.floor(590 / columns));
+            const bedHeight = Math.round(bedWidth * 0.72);
+            const catSize = Math.min(92, Math.round(bedWidth * 0.86));
+            const startY = rows <= 2 ? 224 : 188;
+            const gapX = (canvas.width - columns * bedWidth) / (columns + 1);
+            const gapY = Math.max(7, (canvas.height - startY - rows * bedHeight) / Math.max(1, rows));
+            for (let index = 0; index < this.shopState.maxCapacity; index += 1) {
+              const x = gapX + (index % columns) * (bedWidth + gapX);
+              const y = startY + Math.floor(index / columns) * (bedHeight + gapY);
+              ctx.drawImage(imgCatBed, x, y, bedWidth, bedHeight);
+              dormSlots.push({
+                x: x + (bedWidth - catSize) / 2,
+                y: Math.max(152, y - Math.round(catSize * 0.25)),
+                size: catSize
+              });
+            }
+            cats = this.restingCats;
+          } else if (this.currentRoom === "ISOLATION") cats = this.shopState.quarantineCats;
+          else if (this.currentRoom === "NURSERY") cats = this.shopState.nurseryCats;
+          cats.forEach((cat, index) => {
+            const rowIdx = Number.isInteger(cat.rowIdx) ? cat.rowIdx : index % CAT_POSE_IMAGES.length;
+            const isWorkingPlay = this.currentRoom === "PLAY_AREA";
+            const image = isWorkingPlay ? CAT_WORK_IMAGES[rowIdx] : CAT_POSE_IMAGES[rowIdx].friendly;
+            const x = this.currentRoom === "DORMITORY"
+              ? dormSlots[index].x
+              : 72 + (index % 3) * 176 + (isWorkingPlay ? Math.sin(time / 300 + index) * 12 : 0);
+            const y = this.currentRoom === "DORMITORY"
+              ? dormSlots[index].y
+              : 260 + Math.floor(index / 3) * 122 + Math.sin(time / 260 + index) * 2;
+            const catSize = this.currentRoom === "DORMITORY" ? dormSlots[index].size : 104;
+            ctx.drawImage(image, x, y, catSize, catSize);
+            ctx.fillStyle = "#523e43";
+            ctx.font = "bold 12px monospace";
+            ctx.fillText(cat.status === "WORKING" ? "WORK" : "REST", x + 16, y + catSize + 10);
+            if (cat.status === "WORKING" && cat.mood <= 0) {
+              ctx.fillStyle = "#d24b45";
+              ctx.font = "bold 22px monospace";
+              ctx.fillText("!!", x + 72, y + 18);
+            }
+          });
+        },
+        startBarLoop() {
+          if (!this.assetsReady) return;
+          cancelAnimationFrame(this.barAnimation);
+          cancelAnimationFrame(this.shopAnimation);
+          cancelAnimationFrame(this.roomAnimation);
+          const draw = (time) => {
+            if (this.progress.phase === "shop" && this.currentRoom === "BAR_COUNTER" && !this.isClosed) {
+              this.drawBarCounter(time);
+              this.barAnimation = requestAnimationFrame(draw);
+            }
+          };
+          this.barAnimation = requestAnimationFrame(draw);
+        },
+        drawBarCounter(time) {
+          const canvas = this.$refs.barCanvas;
+          if (!canvas) return;
+          const ctx = canvas.getContext("2d");
+          ctx.imageSmoothingEnabled = false;
+          ctx.fillStyle = "#edcf91";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(imgBar, 0, 0, canvas.width, canvas.height);
+          const positions = [
+            [28, 56], [142, 72], [256, 55], [370, 72],
+            [484, 58], [598, 70], [28, 230], [142, 246],
+            [256, 228], [370, 244], [484, 228], [598, 244]
+          ];
+          MACHINE_TABLE.forEach((machine, index) => {
+            const [sx, sy, sw, sh] = MACHINE_BBOX[machine.id];
+            const [x, y] = positions[index];
+            const busy = this.machineBusy(machine.id);
+            if (busy) {
+              ctx.fillStyle = "rgba(246,136,82,.6)";
+              ctx.fillRect(x - 4, y - 4, 102, 102);
+            }
+            ctx.drawImage(imgMachineSheet, sx, sy, sw, sh, x, y, 94, 88);
+            ctx.fillStyle = busy ? "#963f39" : "#4d3b42";
+            ctx.font = "bold 9px monospace";
+            ctx.fillText(machine.name, x + 4, y + 100);
+          });
+          const current = this.bar.orders.find((order) => order.status === "ready")
+            || this.bar.orders.find((order) => order.status === "crafting");
+          if (current) {
+            current.items.forEach((item, index) => {
+              ctx.drawImage(PRODUCT_IMAGES[item.id], 304 + index * 84, 386, 76, 70);
+            });
+          }
+          this.shopState.staffSlots.filter((slot) => slot.hired).forEach((slot, index) => {
+            ctx.drawImage(STAFF_RENDER_IMAGES[slot.staffId].stand, 20 + index * 52, 373 + Math.sin(time / 180) * 2, 45, 72);
+          });
+        },
+        startMapLoop() {
+          if (!this.assetsReady) return;
+          cancelAnimationFrame(this.mapAnimation);
+          const draw = (time) => {
+            if (this.progress.phase === "map" && !this.isClosed) {
+              this.updatePlayerMotion(time);
+              this.drawMap(time);
+            }
+            this.mapAnimation = requestAnimationFrame(draw);
+          };
+          this.mapAnimation = requestAnimationFrame(draw);
+        },
+        drawMap(time) {
+          const canvas = this.$refs.mapCanvas;
+          if (!canvas || !this.assetsReady) return;
+          const ctx = canvas.getContext("2d");
+          ctx.imageSmoothingEnabled = false;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          const visualPlayer = this.getPlayerRenderPosition(time);
+          this.camera = this.getCamera(canvas, visualPlayer);
+          ctx.save();
+          ctx.translate(-this.camera.x, -this.camera.y);
+          this.drawGroundLayer(ctx, canvas);
+          const renderQueue = OVERLAY_LAYER.filter((object) => !object.unlockFlag || this.world[object.unlockFlag]).map((object) => ({
+            y: object.gridY * TILE_SIZE,
+            height: object.height,
+            draw: () => this.drawOverlayObject(ctx, object)
+          }));
+          this.world.strayCats.forEach((cat) => {
+            renderQueue.push({
+              y: cat.y * TILE_SIZE + 10,
+              height: 24,
+              draw: () => this.drawWildCatHint(ctx, cat, time)
+            });
+          });
+          this.world.nestPois.forEach((poi) => {
+            renderQueue.push({
+              y: poi.y * TILE_SIZE - 18,
+              height: 56,
+              draw: () => this.drawNestPoi(ctx, poi, time)
+            });
+          });
+          renderQueue.push({
+            y: visualPlayer.y * TILE_SIZE - 27,
+            height: 70,
+            draw: () => this.drawPlayer(ctx, time, visualPlayer)
+          });
+          if (this.encounter.waiting) {
+            renderQueue.push({
+              y: this.world.player.y * TILE_SIZE - 82,
+              height: 126,
+              draw: () => this.drawCatMarker(ctx, time)
+            });
+          }
+          renderQueue.sort((a, b) => (a.y + a.height) - (b.y + b.height));
+          renderQueue.forEach((item) => item.draw());
+          ctx.restore();
+        },
+        getCamera(canvas, visualPlayer) {
+          const worldWidth = MAP_COLS * TILE_SIZE;
+          const worldHeight = MAP_ROWS * TILE_SIZE;
+          const targetX = visualPlayer.x * TILE_SIZE + TILE_SIZE / 2 - canvas.width / 2;
+          const targetY = visualPlayer.y * TILE_SIZE + TILE_SIZE / 2 - canvas.height / 2;
+          return {
+            x: Math.max(0, Math.min(targetX, worldWidth - canvas.width)),
+            y: Math.max(0, Math.min(targetY, worldHeight - canvas.height))
+          };
+        },
+        drawGroundLayer(ctx, canvas) {
+          const startX = Math.max(0, Math.floor(this.camera.x / TILE_SIZE) - 1);
+          const endX = Math.min(MAP_COLS, Math.ceil((this.camera.x + canvas.width) / TILE_SIZE) + 1);
+          const startY = Math.max(0, Math.floor(this.camera.y / TILE_SIZE) - 1);
+          const endY = Math.min(MAP_ROWS, Math.ceil((this.camera.y + canvas.height) / TILE_SIZE) + 1);
+          for (let gridY = startY; gridY < endY; gridY += 1) {
+            for (let gridX = startX; gridX < endX; gridX += 1) {
+              const tile = GROUND_LAYER[gridY][gridX];
+              const x = gridX * TILE_SIZE;
+              const y = gridY * TILE_SIZE;
+              ctx.drawImage(imgGrass, x, y, TILE_SIZE, TILE_SIZE);
+              if (tile !== ROAD.GRASS) this.drawRoadTile(ctx, tile, x, y);
+            }
+          }
+        },
+        drawRotatedAtlasTile(ctx, source, x, y, rotation) {
+          ctx.save();
+          ctx.translate(x + TILE_SIZE / 2, y + TILE_SIZE / 2);
+          ctx.rotate(rotation);
+          ctx.drawImage(imgTileset, source.x, source.y, source.width, source.height, -TILE_SIZE / 2, -TILE_SIZE / 2, TILE_SIZE, TILE_SIZE);
+          ctx.restore();
+        },
+        drawRoadTile(ctx, tile, x, y) {
+          if (tile === ROAD.ROAD_V) this.drawRotatedAtlasTile(ctx, ROAD_ATLAS.straight, x, y, 0);
+          else if (tile === ROAD.ROAD_H) this.drawRotatedAtlasTile(ctx, ROAD_ATLAS.straight, x, y, Math.PI / 2);
+          else if (tile === ROAD.ROAD_CROSS) this.drawRotatedAtlasTile(ctx, ROAD_ATLAS.cross, x, y, 0);
+          else if (tile === ROAD.ROAD_T_UP) this.drawRotatedAtlasTile(ctx, ROAD_ATLAS.tee, x, y, 0);
+          else if (tile === ROAD.ROAD_T_RIGHT) this.drawRotatedAtlasTile(ctx, ROAD_ATLAS.tee, x, y, Math.PI / 2);
+          else if (tile === ROAD.ROAD_T_DOWN) this.drawRotatedAtlasTile(ctx, ROAD_ATLAS.tee, x, y, Math.PI);
+          else if (tile === ROAD.ROAD_T_LEFT) this.drawRotatedAtlasTile(ctx, ROAD_ATLAS.tee, x, y, -Math.PI / 2);
+          else if (tile === ROAD.ROAD_CORNER_TL) this.drawRotatedAtlasTile(ctx, ROAD_ATLAS.curve, x, y, 0);
+          else if (tile === ROAD.ROAD_CORNER_TR) this.drawRotatedAtlasTile(ctx, ROAD_ATLAS.curve, x, y, Math.PI / 2);
+          else if (tile === ROAD.ROAD_CORNER_BR) this.drawRotatedAtlasTile(ctx, ROAD_ATLAS.curve, x, y, Math.PI);
+          else if (tile === ROAD.ROAD_CORNER_BL) this.drawRotatedAtlasTile(ctx, ROAD_ATLAS.curve, x, y, -Math.PI / 2);
+        },
+        drawOverlayObject(ctx, object) {
+          const x = object.gridX * TILE_SIZE;
+          const y = object.gridY * TILE_SIZE;
+          if (object.type === "building") {
+            ctx.drawImage(BUILDING_IMAGES[object.asset], x, y, object.width, object.height);
+          } else {
+            const source = object.atlas;
+            ctx.drawImage(imgTileset, source.x, source.y, source.width, source.height, x, y, object.width, object.height);
+          }
+        },
+        drawWildCatHint(ctx, cat, time) {
+          const x = cat.x * TILE_SIZE + 11;
+          const y = cat.y * TILE_SIZE + 13 + Math.sin(time / 310 + cat.x) * 2;
+          ctx.fillStyle = cat.health <= 1 ? "#c45052" : "#e5c38f";
+          ctx.fillRect(x, y, 18, 12);
+          ctx.fillStyle = "#473947";
+          ctx.fillRect(x + 3, y + 3, 3, 3);
+          ctx.fillRect(x + 12, y + 3, 3, 3);
+        },
+        drawNestPoi(ctx, poi, time) {
+          const x = poi.x * TILE_SIZE + 2;
+          const y = poi.y * TILE_SIZE - 18 + Math.sin(time / 210) * 3;
+          ctx.fillStyle = "#614451";
+          ctx.fillRect(x + 8, y + 14, 30, 25);
+          ctx.fillStyle = poi.health < 20 ? "#d85b59" : "#f6d37d";
+          ctx.fillRect(x + 11, y + 18, 24, 16);
+          ctx.fillStyle = "#fff3d2";
+          ctx.font = "bold 18px monospace";
+          ctx.fillText("!", x + 18, y + 14);
+        },
+        getPlayerRenderPosition(time) {
+          const motion = this.visualMotion;
+          if (!motion.active) return { x: this.world.player.x, y: this.world.player.y };
+          const progress = Math.min(1, Math.max(0, (time - motion.startedAt) / motion.duration));
+          const eased = progress * progress * (3 - 2 * progress);
+          const position = {
+            x: motion.fromX + (motion.toX - motion.fromX) * eased,
+            y: motion.fromY + (motion.toY - motion.fromY) * eased
+          };
+          if (progress >= 1) motion.active = false;
+          return position;
+        },
+        drawPlayer(ctx, time, visualPlayer) {
+          const player = this.world.player;
+          const walking = player.isMoving || this.visualMotion.active || time < this.visualMotion.walkingUntil;
+          const frame = walking ? CHARACTER_WALK_FRAMES[Math.max(1, player.frameIndex)] : imgCharacterStand;
+          if (!frame.naturalWidth) return;
+          const height = 70;
+          const width = Math.round(frame.naturalWidth / frame.naturalHeight * height);
+          const footX = visualPlayer.x * TILE_SIZE + TILE_SIZE / 2;
+          const footY = visualPlayer.y * TILE_SIZE + 43;
+          const bob = walking && (player.frameIndex === 1 || player.frameIndex === 3) ? 1 : 0;
+          ctx.save();
+          if (player.direction === "left") {
+            ctx.translate(footX, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(frame, -width / 2, footY - height - bob, width, height);
+          } else {
+            ctx.drawImage(frame, footX - width / 2, footY - height - bob, width, height);
+          }
+          ctx.restore();
+        },
+        markerBounds(time) {
+          const wave = Math.round(Math.sin(time / 170) * 5);
+          return {
+            x: this.world.player.x * TILE_SIZE - 3,
+            y: this.world.player.y * TILE_SIZE - 73 + wave,
+            width: 60,
+            height: 59
+          };
+        },
+        drawCatMarker(ctx, time) {
+          const marker = this.markerBounds(time);
+          ctx.drawImage(imgTileset, 811, 671, 92, 84, marker.x + 8, marker.y + 17, 44, 40);
+          ctx.font = "27px serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("🐱", marker.x + marker.width / 2, marker.y + 18);
+          ctx.textAlign = "start";
+          ctx.textBaseline = "alphabetic";
+        },
+        onMapClick(event) {
+          if (!this.encounter.waiting || !this.assetsReady) return;
+          const canvas = this.$refs.mapCanvas;
+          const rect = canvas.getBoundingClientRect();
+          const x = (event.clientX - rect.left) * (canvas.width / rect.width) + this.camera.x;
+          const y = (event.clientY - rect.top) * (canvas.height / rect.height) + this.camera.y;
+          const marker = this.markerBounds(performance.now());
+          if (x >= marker.x && x <= marker.x + marker.width && y >= marker.y && y <= marker.y + marker.height) {
+            this.enterEncounter();
+          }
+        },
+        catTerrainAt(gridX, gridY) {
+          if (!GROUND_LAYER[gridY] || GROUND_LAYER[gridY][gridX] !== ROAD.GRASS) return null;
+          const zone = CAT_ZONES.find((area) =>
+            gridX >= area.fromX && gridX <= area.toX && gridY >= area.fromY && gridY <= area.toY
+          );
+          return zone ? zone.terrain : null;
+        },
+        overlayCollisionAt(gridX, gridY) {
+          const feet = {
+            x: gridX * TILE_SIZE + 14,
+            y: gridY * TILE_SIZE + 34,
+            width: 20,
+            height: 11
+          };
+          return OVERLAY_LAYER.find((object) => {
+            if (object.unlockFlag && !this.world[object.unlockFlag]) return false;
+            if (object.solid === false) return false;
+            const box = {
+              x: object.gridX * TILE_SIZE + object.collisionX,
+              y: object.gridY * TILE_SIZE + object.collisionY,
+              width: object.collisionWidth,
+              height: object.collisionHeight
+            };
+            return feet.x < box.x + box.width && feet.x + feet.width > box.x
+              && feet.y < box.y + box.height && feet.y + feet.height > box.y;
+          });
+        },
+        collidesWithOverlay(gridX, gridY) {
+          return Boolean(this.overlayCollisionAt(gridX, gridY));
+        },
+        movementForKey(code) {
+          return {
+            ArrowUp: { dx: 0, dy: -1, direction: "up" },
+            KeyW: { dx: 0, dy: -1, direction: "up" },
+            ArrowDown: { dx: 0, dy: 1, direction: "down" },
+            KeyS: { dx: 0, dy: 1, direction: "down" },
+            ArrowLeft: { dx: -1, dy: 0, direction: "left" },
+            KeyA: { dx: -1, dy: 0, direction: "left" },
+            ArrowRight: { dx: 1, dy: 0, direction: "right" },
+            KeyD: { dx: 1, dy: 0, direction: "right" }
+          }[code];
+        },
+        stopMoving(forceIdle = false) {
+          this.heldDirections.clear();
+          this.world.player.isMoving = false;
+          if (forceIdle) {
+            this.visualMotion.active = false;
+            this.visualMotion.walkingUntil = 0;
+            this.world.player.frameIndex = 0;
+            this.world.player.tickCounter = 0;
+          }
+        },
+        onKeyup(event) {
+          if (!this.movementForKey(event.code)) return;
+          this.heldDirections.delete(event.code);
+          const remaining = Array.from(this.heldDirections.values()).pop();
+          if (!remaining) {
+            this.stopMoving(false);
+          } else {
+            this.world.player.direction = remaining.direction;
+          }
+        },
+        updatePlayerMotion(time) {
+          const player = this.world.player;
+          const walking = player.isMoving || this.visualMotion.active || time < this.visualMotion.walkingUntil;
+          if (!walking || this.encounter.waiting || this.encounter.open || this.isClosed) {
+            player.frameIndex = 0;
+            player.tickCounter = 0;
+            return;
+          }
+          if (player.frameIndex === 0) player.frameIndex = 1;
+          player.tickCounter += 1;
+          if (player.tickCounter >= 7) {
+            player.frameIndex = player.frameIndex >= 3 ? 1 : player.frameIndex + 1;
+            player.tickCounter = 0;
+          }
+          if (player.isMoving && time - this.movementAt >= 170) {
+            const active = Array.from(this.heldDirections.values()).pop();
+            if (active) this.stepPlayer(active, time);
+            this.movementAt = time;
+          }
+        },
+        stepPlayer(change, time = performance.now()) {
+          const nextX = this.world.player.x + change.dx;
+          const nextY = this.world.player.y + change.dy;
+          if (!GROUND_LAYER[nextY] || GROUND_LAYER[nextY][nextX] === undefined) return;
+          const building = this.overlayCollisionAt(nextX, nextY);
+          if (building) {
+            if (building.asset === "convenience") {
+              this.openSupermarket();
+              this.notify("你推开便利店门，准备为猫咖采购原料。");
+            }
+            return;
+          }
+          const visual = this.getPlayerRenderPosition(time);
+          this.visualMotion.fromX = visual.x;
+          this.visualMotion.fromY = visual.y;
+          this.visualMotion.toX = nextX;
+          this.visualMotion.toY = nextY;
+          this.visualMotion.startedAt = time;
+          this.visualMotion.active = true;
+          this.visualMotion.walkingUntil = time + this.visualMotion.duration + 34;
+          if (this.world.player.frameIndex === 0) this.world.player.frameIndex = 1;
+          this.world.player.x = nextX;
+          this.world.player.y = nextY;
+          if (this.world.cooldownSteps > 0) this.world.cooldownSteps -= 1;
+          const terrain = this.catTerrainAt(nextX, nextY);
+          if (terrain && this.world.cooldownSteps === 0 && Math.random() < 0.15) {
+            this.encounter.waiting = true;
+            this.encounter.terrain = terrain;
+            this.stopMoving(true);
+            this.notify("附近传来轻轻的猫叫声，点击头顶气泡查看。");
+          }
+          this.persist();
+        },
+        onKeydown(event) {
+          if (this.miniGame.type === "qte" && event.code === "Space") {
+            event.preventDefault();
+            this.resolveQte();
+            return;
+          }
+          if (this.encounter.open && event.code === "Escape" && !this.encounter.captured) {
+            this.leaveEncounter("你退回安全距离，猫咪暂时消失在视线中。");
+            return;
+          }
+          if (this.progress.phase !== "map" || this.encounter.waiting || this.encounter.open || this.isClosed) return;
+          const change = this.movementForKey(event.code);
+          if (!change) return;
+          event.preventDefault();
+          const firstPress = !this.heldDirections.has(event.code);
+          this.heldDirections.delete(event.code);
+          this.heldDirections.set(event.code, change);
+          this.world.player.direction = change.direction;
+          this.world.player.isMoving = true;
+          if (firstPress) {
+            const time = performance.now();
+            this.stepPlayer(change, time);
+            this.movementAt = time;
+          }
+        },
+        terrainName(terrain) {
+          return terrain === TERRAIN.PARK ? "公园草丛" : "隐蔽小巷";
+        },
+        createCat() {
+          const personalities = ["friendly", "wary", "aggressive"];
+          const rowIdx = Math.floor(Math.random() * CAT_COLORS.length);
+          const personality = personalities[Math.floor(Math.random() * personalities.length)];
+          const trauma = personality === "aggressive" && Math.random() < 0.45 ? "trauma" : "none";
+          const age = Math.random() < 0.3 ? "kitten" : "adult";
+          const diseases = [];
+          if (age === "kitten" && Math.random() < 0.48) diseases.push("营养不良");
+          if (Math.random() < 0.16) diseases.push(Math.random() < 0.35 ? "猫瘟" : "皮肤病/猫癣");
+          if (trauma === "trauma") diseases.push("外伤感染");
+          const familyMission = this.playerLevel >= 5 && age === "adult"
+            && Math.random() < 0.13;
+          return this.normalizeCat({
+            ID: "CAT-" + Date.now().toString(36).toUpperCase(),
+            rowIdx,
+            spriteKey: CAT_ASSET_KEYS[rowIdx],
+            colorType: CAT_COLORS[rowIdx],
+            age,
+            ageDays: age === "kitten" ? 42 + Math.floor(Math.random() * 60) : 210 + Math.floor(Math.random() * 500),
+            gender: Math.random() < 0.5 ? "male" : "female",
+            personality,
+            bond: personality === "friendly" ? 43 : personality === "wary" ? 21 : 8,
+            isNeutered: false,
+            health: diseases.length ? 42 + Math.floor(Math.random() * 28) : 62 + Math.floor(Math.random() * 31),
+            satiety: age === "kitten" ? 55 : 76,
+            survivalSkill: age === "kitten" ? 24 : personality === "friendly" ? 38 : 65,
+            diseases,
+            specialStatus: trauma,
+            familyMission,
+            highDifficulty: personality === "aggressive" || diseases.includes("猫瘟") || familyMission
+          });
+        },
+        enterEncounter() {
+          this.encounter.waiting = false;
+          this.encounter.open = true;
+          const tracked = this.world.strayCats.find((cat) =>
+            cat.x === this.world.player.x && cat.y === this.world.player.y
+          );
+          if (tracked) {
+            const rowIdx = Math.floor(Math.random() * CAT_COLORS.length);
+            this.encounter.cat = this.normalizeCat({
+              ...tracked,
+              rowIdx,
+              spriteKey: CAT_ASSET_KEYS[rowIdx],
+              colorType: tracked.colorType || CAT_COLORS[rowIdx],
+              personality: tracked.specialStatus === "trauma" ? "aggressive" : "wary",
+              bond: tracked.specialStatus === "trauma" ? 6 : 18,
+              highDifficulty: tracked.health < 35 || tracked.specialStatus === "trauma"
+            });
+          } else {
+            this.encounter.cat = this.createCat();
+          }
+          this.encounter.captured = false;
+          const cat = this.encounter.cat;
+          const condition = cat.diseases.length ? " 检查发现：" + cat.diseases.join("、") + "。" : "";
+          const family = cat.familyMission ? " 它似乎正在哺乳，附近还有未现身的小猫。" : "";
+          this.encounter.dialog = (cat.personality === "friendly"
+            ? "它没有立刻逃开，似乎愿意观察你。"
+            : cat.personality === "wary"
+              ? "它弓起身子盯着你，任何急躁动作都会惊吓到它。"
+              : "它非常紧张，发出低低的警告声。需要更谨慎的方案。") + condition + family;
+          nextTick(this.startEncounterLoop);
+        },
+        startEncounterLoop() {
+          cancelAnimationFrame(this.sceneAnimation);
+          const render = (time) => {
+            if (!this.encounter.open) return;
+            this.drawEncounter(time);
+            this.sceneAnimation = requestAnimationFrame(render);
+          };
+          this.sceneAnimation = requestAnimationFrame(render);
+        },
+        drawEncounter(time) {
+          const canvas = this.$refs.catCanvas;
+          if (!canvas || !this.encounter.cat) return;
+          const ctx = canvas.getContext("2d");
+          ctx.imageSmoothingEnabled = false;
+          const park = this.encounter.terrain === TERRAIN.PARK;
+          ctx.fillStyle = park ? "#9ad384" : "#555565";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          if (park) {
+            ctx.fillStyle = "#6aae62";
+            for (let x = 18; x < canvas.width; x += 47) {
+              ctx.fillRect(x, 264, 7, 35);
+              ctx.fillRect(x - 8, 278, 11, 6);
+            }
+            ctx.fillStyle = "#a1a7a2";
+            ctx.fillRect(75, 258, 125, 41);
+            ctx.fillStyle = "#858b89";
+            ctx.fillRect(92, 247, 89, 16);
+          } else {
+            ctx.fillStyle = "#414351";
+            ctx.fillRect(0, 260, canvas.width, 100);
+            ctx.fillStyle = "#727784";
+            for (let x = 15; x < canvas.width; x += 66) ctx.fillRect(x, 294, 50, 4);
+            ctx.fillStyle = "#45645d";
+            ctx.fillRect(600, 176, 75, 110);
+            ctx.fillStyle = "#283d39";
+            ctx.fillRect(592, 168, 90, 13);
+          }
+          const cat = this.encounter.cat;
+          let dx = 314;
+          if (cat.personality !== "friendly") dx += Math.sin(time / 36) * 5;
+          const pose = cat.personality === "friendly"
+            ? CAT_POSE_IMAGES[cat.rowIdx].friendly
+            : CAT_POSE_IMAGES[cat.rowIdx].alert;
+          if (pose.naturalWidth) {
+            const height = cat.personality === "friendly" ? 142 : 165;
+            const width = Math.round(pose.naturalWidth / pose.naturalHeight * height);
+            ctx.drawImage(pose, dx + (165 - width) / 2, 298 - height, width, height);
+          } else {
+            ctx.font = "96px serif";
+            ctx.fillText("🐱", dx + 26, 251);
+          }
+        },
+        personalityName(value) {
+          return { friendly: "亲人", wary: "警惕", aggressive: "凶悍" }[value];
+        },
+        ageName(value) {
+          return value === "kitten" ? "幼猫" : "成年";
+        },
+        approachCat() {
+          const cat = this.encounter.cat;
+          const gain = cat.personality === "friendly" ? 26 : cat.personality === "wary" ? 13 : 5;
+          cat.bond = Math.min(100, cat.bond + gain);
+          this.encounter.dialog = "你放慢动作伸出手，它的好感度 +" + gain + "。"
+            + (cat.bond >= 70 ? " 现在可以尝试抱起它。" : "");
+          this.persist();
+        },
+        feedCat() {
+          if (this.playerState.money < 20) {
+            this.encounter.dialog = "你连一份猫粮的钱也拿不出了。";
+            return;
+          }
+          this.playerState.money -= 20;
+          const gain = this.encounter.cat.personality === "aggressive" ? 19 : 27;
+          this.encounter.cat.bond = Math.min(100, this.encounter.cat.bond + gain);
+          this.encounter.dialog = "你放下了香香的猫粮。资金 -20，好感 +" + gain + "。";
+          this.notify("购买一份救助猫粮，资金 -20。");
+        },
+        startMash() {
+          if (this.encounter.cat.bond < 70) return;
+          this.clearMiniGame();
+          this.miniGame.type = "mash";
+          this.miniGame.count = 0;
+          this.miniGame.target = this.encounter.cat.personality === "friendly" ? 14 : 20;
+          this.miniGame.seconds = 5;
+          this.miniGame.timer = setInterval(() => {
+            this.miniGame.seconds -= 1;
+            if (this.miniGame.seconds <= 0) this.captureFailed("你没能稳定抱住它，猫咪挣脱跑掉了！");
+          }, 1000);
+        },
+        mash() {
+          this.miniGame.count += 1;
+          if (this.miniGame.count >= this.miniGame.target) {
+            this.captureSuccess("猫咪在你的怀里慢慢安静下来。");
+          }
+        },
+        startQte() {
+          this.clearMiniGame();
+          const cat = this.encounter.cat;
+          const difficulty = cat.personality === "friendly" ? 0 : cat.personality === "wary" ? 1 : 2;
+          const trauma = cat.specialStatus === "trauma" ? 1 : 0;
+          this.miniGame.type = "qte";
+          this.miniGame.cursor = 0;
+          this.miniGame.direction = 1;
+          this.miniGame.speed = 1.4 + difficulty * 1.25 + trauma * 0.85;
+          this.miniGame.zoneWidth = 30 - difficulty * 7 - trauma * 5;
+          this.miniGame.zoneStart = 31 + Math.floor(Math.random() * 23);
+          this.miniGame.loop = setInterval(() => {
+            this.miniGame.cursor += this.miniGame.direction * this.miniGame.speed;
+            if (this.miniGame.cursor >= 98 || this.miniGame.cursor <= 0) this.miniGame.direction *= -1;
+          }, 16);
+          this.encounter.dialog = "诱捕笼准备好了。观察时机，在绿色区域关笼！";
+        },
+        resolveQte() {
+          if (this.miniGame.type !== "qte") return;
+          const hit = this.miniGame.cursor >= this.miniGame.zoneStart
+            && this.miniGame.cursor <= this.miniGame.zoneStart + this.miniGame.zoneWidth;
+          if (hit) {
+            this.captureSuccess("关笼时机完美！猫咪已经安全进入诱捕设备。");
+          } else {
+            this.captureFailed("关笼声惊动了猫咪，它飞快逃入了远处。");
+          }
+        },
+        captureSuccess(message) {
+          this.clearMiniGame();
+          this.encounter.captured = true;
+          this.encounter.dialog = message;
+          this.playerState.exp += 8;
+          this.notify("救助捕获成功，EXP +8。请安排后续去向。");
+        },
+        captureFailed(message) {
+          this.clearMiniGame();
+          this.world.cooldownSteps = 6;
+          if (this.encounter.cat && this.encounter.cat.familyMission) {
+            this.world.nestPois.push({
+              id: "NEST-" + Date.now(),
+              x: this.world.player.x,
+              y: this.world.player.y,
+              health: 62,
+              status: "受惊",
+              toolHint: "手机播放猫妈叫声 / 幼猫奶膏"
+            });
+            this.notify("母猫受惊逃离，原地留下【受惊的猫巢】。漏网幼猫正在快速衰弱！", "danger");
+          }
+          this.leaveEncounter(message + " 此区域需要等待几步后才能再次遇猫。");
+        },
+        clearMiniGame() {
+          clearInterval(this.miniGame.timer);
+          clearInterval(this.miniGame.loop);
+          this.miniGame.type = "none";
+          this.miniGame.timer = null;
+          this.miniGame.loop = null;
+        },
+        hospitalRescue() {
+          const cat = this.normalizeCat(this.encounter.cat);
+          const cost = cat.diseases.length ? 360 : cat.age === "adult" ? 300 : 120;
+          if (this.playerState.money < cost) {
+            this.encounter.dialog = "资金不足，无法承担本次医疗费用。";
+            return;
+          }
+          this.playerState.money -= cost;
+          this.hospitalCases.push({
+            id: "MED-" + Date.now(),
+            cat,
+            treatment: cat.diseases.length ? "疾病治疗 / 检疫" : cat.age === "adult" ? "体检 / 绝育" : "体检 / 疫苗",
+            dueSecond: this.clock.totalSeconds + 180
+          });
+          this.notify("已送往宠物医院，资金 -" + cost + "。治疗需等待 03:00，可先回店经营。");
+          this.finishRescue();
+        },
+        keepInCafe() {
+          const cat = this.normalizeCat(this.encounter.cat);
+          if (this.mustTransferFamily) {
+            this.encounter.dialog = "当前经验不足以承担母婴照护，请先移交救助组织。";
+            return;
+          }
+          if (this.isContagious(cat)) {
+            if (!this.facilities.isolationUnlocked) {
+              this.encounter.dialog = "该猫可能传染。先解锁隔离房或送医，不能直接进入大厅。";
+              return;
+            }
+            this.shopState.quarantineCats.push(cat);
+            this.notify(cat.colorType + " 已进入隔离房，需尽快安排送医。", "danger");
+            this.finishRescue();
+            return;
+          }
+          if (this.shopState.currentCats.length >= this.shopState.maxCapacity) {
+            this.encounter.dialog = "大厅容量已满，请送医后移交救助站或安排领养。";
+            return;
+          }
+          cat.status = "RESTING";
+          cat.consecutiveWorkDays = 0;
+          cat.mood = 100;
+          this.shopState.currentCats.push(cat);
+          this.playerState.exp += 10;
+          this.notify(cat.colorType + " 入住猫咪宿舍。请进入宿舍为它安排接客班次。EXP +10。");
+          this.finishRescue();
+        },
+        callCollaboration() {
+          if (this.playerState.money < 200) {
+            this.encounter.dialog = "资金不足，无法呼叫组织协作。";
+            return;
+          }
+          const cat = this.normalizeCat(this.encounter.cat);
+          this.playerState.money -= 200;
+          this.collaborationJobs.push({
+            id: "HELP-" + Date.now(),
+            cat,
+            dueSecond: this.clock.totalSeconds + 180
+          });
+          this.notify("已呼叫协会志愿者，资金 -200。三分钟后将确保安全捕获。");
+          this.finishRescue();
+        },
+        transferFamilyToOrganization() {
+          if (!this.encounter.cat || !this.mustTransferFamily) return;
+          const cost = 260;
+          if (this.playerState.money < cost) {
+            this.encounter.dialog = "需要 ¥260 的母婴送医转运费用，当前资金不足。";
+            return;
+          }
+          this.playerState.money -= cost;
+          this.playerState.exp += 70;
+          this.shopState.socialReputation += 18;
+          this.notify("母猫与幼崽已自费送医并移交协会代养。资金 -260，EXP +70，社会名望 +18。");
+          this.finishRescue();
+        },
+        releaseCapturedCat() {
+          if (this.encounter.cat && this.encounter.cat.familyMission) {
+            this.world.nestPois.push({
+              id: "NEST-RELEASE-" + Date.now(),
+              x: this.world.player.x,
+              y: this.world.player.y,
+              health: 70,
+              status: "待跟进",
+              toolHint: "幼猫奶膏"
+            });
+            this.notify("你暂时放归母猫，并标记了待跟进猫巢。请尽快准备物资回访。", "danger");
+          } else {
+            this.notify("你在安全位置放归猫咪，后续仍可再次尝试救助。");
+          }
+          this.encounter.captured = false;
+          this.leaveEncounter("本次救助行动结束。");
+          this.persist();
+        },
+        finishRescue() {
+          if (this.encounter.cat) {
+            this.world.strayCats = this.world.strayCats.filter((cat) => cat.ID !== this.encounter.cat.ID);
+          }
+          this.encounter.open = false;
+          this.encounter.cat = null;
+          this.world.cooldownSteps = 3;
+          cancelAnimationFrame(this.sceneAnimation);
+          this.persist();
+        },
+        leaveEncounter(message) {
+          this.encounter.open = false;
+          this.encounter.waiting = false;
+          this.encounter.cat = null;
+          cancelAnimationFrame(this.sceneAnimation);
+          this.notify(message);
+        },
+        catsInRoom(room = this.currentRoom) {
+          if (room === "PLAY_AREA" || room === "GUEST_AREA") return this.dutyCats;
+          if (room === "DORMITORY") return this.restingCats;
+          if (room === "ISOLATION") return this.shopState.quarantineCats;
+          if (room === "NURSERY") return this.shopState.nurseryCats;
+          return [];
+        },
+        feedCurrentRoom(foodKey) {
+          const cats = this.catsInRoom();
+          if (!cats.length) {
+            this.notify("当前房间没有需要喂食的猫咪。");
+            return;
+          }
+          const required = cats.length;
+          if ((this.playerState.inventory[foodKey] || 0) < required) {
+            this.notify("库存不足：本房喂食需要 " + required + " 份" + this.ingredientName(foodKey) + "，请前往超市补货。", "danger");
+            return;
+          }
+          this.playerState.inventory[foodKey] -= required;
+          const prescription = foodKey === "prescription_food";
+          cats.forEach((cat) => {
+            cat.satiety = 100;
+            cat.hunger = 100;
+            cat.health = Math.min(100, (cat.health ?? 70) + (prescription ? 4 : 2));
+            cat.careFood = foodKey;
+            cat.careRecoverySeconds = prescription ? 180 : 90;
+          });
+          if (this.currentRoom === "NURSERY") this.shopState.nurseryCaredToday = true;
+          this.feedMenuOpen = false;
+          this.notify(this.indoorRoomTitle + "完成喂食：" + this.ingredientName(foodKey) + " -" + required + "，饱食恢复并开始健康护理。");
+          this.persist();
+        },
+        sanitizeGuestArea() {
+          if (this.playerState.money < 30) {
+            this.notify("采购清洁耗材需要 ¥30，当前资金不足。");
+            return;
+          }
+          this.playerState.money -= 30;
+          this.shopState.cleanliness = Math.min(100, this.shopState.cleanliness + 26);
+          this.world.cleanedToday = true;
+          this.notify("客座区与猫砂设施完成清洁消毒，资金 -30，洁净度恢复。");
+          this.persist();
+        },
+        buyCatBed() {
+          const visualCapacityLimit = 15;
+          if (this.shopState.maxCapacity >= visualCapacityLimit) {
+            this.notify("当前宿舍已达到 " + visualCapacityLimit + " 个猫窝的空间上限，请优先安排领养或救助站安置。");
+            return;
+          }
+          const cost = this.nextBedCost;
+          if (this.playerState.money < cost) {
+            this.notify("添置新猫窝需要 ¥" + cost + "，资金不足。");
+            return;
+          }
+          this.playerState.money -= cost;
+          this.shopState.maxCapacity += 1;
+          this.shopState.maxCats = this.shopState.maxCapacity;
+          this.notify("猫咪宿舍添置了新猫窝，收容量提升至 " + this.shopState.maxCapacity + " 只。资金 -" + cost + "。");
+          this.persist();
+        },
+        renameCat(cat) {
+          const name = (cat.draftName || "").trim().slice(0, 12);
+          if (!name) {
+            cat.draftName = cat.name;
+            this.notify("猫咪名字不能为空。");
+            return;
+          }
+          cat.name = name;
+          cat.draftName = name;
+          this.notify(cat.colorType + " 现在叫做「" + name + "」。");
+          this.persist();
+        },
+        toggleCatDuty(cat, event) {
+          const working = event.target.checked;
+          if (!working) {
+            cat.status = "RESTING";
+            this.notify(cat.name + " 已返回宿舍休假，日结时连续工作天数将清零并恢复心情。");
+            this.persist();
+            return;
+          }
+          if (cat.mood < 100) {
+            event.target.checked = false;
+            this.notify(cat.name + " 的心情尚未恢复到 100，需要继续在宿舍休息后才能重新上岗。");
+            return;
+          }
+          if ((cat.diseases || []).length || cat.health < 45 || cat.satiety < 20) {
+            event.target.checked = false;
+            this.notify(cat.name + " 当前状态不适合接待顾客，请先照护或送医。");
+            return;
+          }
+          if (this.dutyCats.length >= this.shopState.guestSeatCapacity) {
+            event.target.checked = false;
+            this.notify("客座区当前仅有 " + this.shopState.guestSeatCapacity + " 个猫咪接待位，无法继续安排上岗。");
+            return;
+          }
+          cat.status = "WORKING";
+          this.notify(cat.name + " 被安排到玩乐区接待顾客，订单收益获得陪伴加成。");
+          this.persist();
+        },
+        restockMaterials() {
+          if (this.playerState.money < 100) {
+            this.notify("资金不足，无法补充餐饮和猫粮原料。");
+            return;
+          }
+          this.playerState.money -= 100;
+          this.shopState.rawMaterials = Math.min(150, this.shopState.rawMaterials + 55);
+          [...this.shopState.currentCats, ...this.shopState.quarantineCats, ...this.shopState.nurseryCats].forEach((cat) => {
+            cat.satiety = Math.min(100, (cat.satiety ?? 70) + 28);
+          });
+          this.notify("采购原料并完成喂食，资金 -100，原材料与店内猫咪饱食度回升。");
+          this.persist();
+        },
+        unlockIsolation() {
+          if (this.playerState.money < 500) {
+            this.notify("建设隔离房需要 ¥500，资金不足。");
+            return;
+          }
+          this.playerState.money -= 500;
+          this.facilities.isolationUnlocked = true;
+          this.notify("独立隔离房已建成，传染病猫咪可被安全暂置。");
+          this.persist();
+        },
+        sendQuarantinedToHospital(cat) {
+          const cost = 360;
+          if (this.playerState.money < cost) {
+            this.notify("送医治疗需要 ¥360，资金不足。");
+            return;
+          }
+          this.playerState.money -= cost;
+          this.shopState.quarantineCats = this.shopState.quarantineCats.filter((item) => item.ID !== cat.ID);
+          this.hospitalCases.push({
+            id: "MED-Q-" + Date.now(),
+            cat: this.normalizeCat(cat),
+            treatment: "隔离转诊 / 疾病治疗",
+            dueSecond: this.clock.totalSeconds + 180
+          });
+          this.notify(cat.colorType + " 已由隔离房转诊，治疗倒计时 03:00。");
+          this.persist();
+        },
+        sendResidentToHospital(cat) {
+          const cost = 360;
+          if (this.playerState.money < cost) {
+            this.notify("送医治疗需要 ¥360，资金不足。");
+            return;
+          }
+          this.playerState.money -= cost;
+          this.shopState.currentCats = this.shopState.currentCats.filter((item) => item.ID !== cat.ID);
+          this.hospitalCases.push({
+            id: "MED-R-" + Date.now(),
+            cat: this.normalizeCat(cat),
+            treatment: "大厅转诊 / 防疫治疗",
+            dueSecond: this.clock.totalSeconds + 180
+          });
+          this.notify(cat.colorType + " 已紧急离开大厅送医，避免继续传播疾病。");
+          this.persist();
+        },
+        sendNurseryToHospital(cat) {
+          const cost = 260;
+          if (this.playerState.money < cost) {
+            this.notify("育幼室转诊需要 ¥260，资金不足。");
+            return;
+          }
+          this.playerState.money -= cost;
+          this.shopState.nurseryCats = this.shopState.nurseryCats.filter((item) => item.ID !== cat.ID);
+          this.hospitalCases.push({
+            id: "MED-BABY-" + Date.now(),
+            cat: this.normalizeCat(cat),
+            treatment: "育幼室并发症治疗",
+            dueSecond: this.clock.totalSeconds + 180
+          });
+          this.notify(cat.colorType + " 已由育幼室转诊治疗，资金 -" + cost + "。");
+          this.persist();
+        },
+        unlockNursery() {
+          if (this.playerLevel < 5) {
+            this.notify("需要达到 LV.5 才能建设猫猫育幼室。");
+            return;
+          }
+          if (this.playerState.money < 1200) {
+            this.notify("建设育幼室需要 ¥1200，资金不足。");
+            return;
+          }
+          this.playerState.money -= 1200;
+          this.facilities.nurseryUnlocked = true;
+          this.notify("【猫猫育幼室】开放：请按日补奶、训练猫砂并完成疫苗与绝育。");
+          this.persist();
+        },
+        nurseryCare() {
+          if (this.playerState.money < 60) {
+            this.notify("羊奶粉与猫砂物资需要 ¥60，资金不足。");
+            return;
+          }
+          this.playerState.money -= 60;
+          this.shopState.nurseryCaredToday = true;
+          this.shopState.nurseryCats.forEach((cat) => {
+            cat.satiety = Math.min(100, cat.satiety + 38);
+            cat.bond = Math.min(100, cat.bond + 3);
+          });
+          this.notify("完成育幼室喂奶与猫砂训练，资金 -60。");
+          this.persist();
+        },
+        vaccinateNursery(cat) {
+          if (cat.vaccineShots >= 3 || this.playerState.money < 100) {
+            if (this.playerState.money < 100) this.notify("疫苗费用 ¥100，资金不足。");
+            return;
+          }
+          this.playerState.money -= 100;
+          cat.vaccineShots += 1;
+          this.playerState.exp += 6;
+          this.notify(cat.colorType + " 完成第 " + cat.vaccineShots + " 针疫苗。资金 -100，EXP +6。");
+          this.persist();
+        },
+        inGoldenNeuterWindow(cat) {
+          return cat.gender === "female"
+            ? cat.ageDays >= 150 && cat.ageDays <= 210
+            : cat.ageDays >= 180 && cat.ageDays <= 240;
+        },
+        neuterNursery(cat) {
+          if (cat.isNeutered || cat.ageDays < 150) return;
+          const golden = this.inGoldenNeuterWindow(cat);
+          const cost = golden ? 180 : 320;
+          if (this.playerState.money < cost) {
+            this.notify("绝育手术需要 ¥" + cost + "，资金不足。");
+            return;
+          }
+          this.playerState.money -= cost;
+          if (!golden && Math.random() < 0.28) {
+            cat.diseases = ["发情期并发感染"];
+            cat.health = Math.max(18, cat.health - 30);
+            this.notify(cat.colorType + " 错过黄金期后出现并发症，需要追加送医治疗。", "danger");
+          } else {
+            cat.isNeutered = true;
+            this.playerState.exp += golden ? 18 : 10;
+            this.notify(cat.colorType + (golden ? " 在黄金期完成绝育，手术成功且费用减免。" : " 完成绝育手术。"));
+          }
+          this.persist();
+        },
+        placeRecoveredCat(cat, destination) {
+          if (destination === "station") {
+            if (!this.world.rescueStationUnlocked || !cat.isNeutered) {
+              this.notify("救助站只接收已完成医疗和绝育的猫咪。");
+              return;
+            }
+            this.recoveryCats = this.recoveryCats.filter((item) => item.ID !== cat.ID);
+            this.playerState.exp += 38;
+            this.shopState.socialReputation += 20;
+            this.notify(cat.colorType + " 已步行移交救助站。EXP +38，社会名望 +20。");
+            this.persist();
+            return;
+          }
+          if (cat.age === "kitten") {
+            if (!this.facilities.nurseryUnlocked) {
+              this.notify("幼猫尚不可入大厅，请达到 LV.5 后建设育幼室，或联系救助站。");
+              return;
+            }
+            this.shopState.nurseryCats.push(this.normalizeCat(cat));
+          } else {
+            if (this.shopState.currentCats.length >= this.shopState.maxCapacity) {
+              this.notify("大厅容量已满，请选择移交救助站或审核领养人。");
+              return;
+            }
+            const resident = this.normalizeCat(cat);
+            resident.status = "RESTING";
+            resident.consecutiveWorkDays = 0;
+            resident.mood = 100;
+            this.shopState.currentCats.push(resident);
+          }
+          this.recoveryCats = this.recoveryCats.filter((item) => item.ID !== cat.ID);
+          this.notify(cat.colorType + (cat.age === "kitten" ? " 入住育幼室。" : " 入住猫咪宿舍，可安排成为接客猫店员。"));
+          this.persist();
+        },
+        nextDay(reason = "夜晚自动结算") {
+          const residents = this.shopState.currentCats.length;
+          const workingCats = this.dutyCats.length;
+          if (!this.world.cleanedToday) {
+            this.shopState.reviewScore = Math.max(0, this.shopState.reviewScore - 0.35);
+            this.notify("今天没有清洁猫咖，洁净度下降，顾客评价降低。");
+          } else {
+            this.shopState.reviewScore = Math.min(5, this.shopState.reviewScore + 0.08);
+          }
+          this.shopState.nurseryCats.forEach((cat) => {
+            cat.ageDays += 1;
+            if (!this.shopState.nurseryCaredToday) cat.health = Math.max(1, cat.health - 6);
+          });
+          this.shopState.currentCats.forEach((cat) => {
+            cat.ageDays += 1;
+            if (cat.status === "WORKING") {
+              cat.consecutiveWorkDays += 1;
+              if (cat.consecutiveWorkDays > 3) {
+                cat.mood = Math.max(0, cat.mood - 25);
+                const condition = cat.mood <= 0 ? "，已进入消极罢工，不再产生小费" : cat.mood < 50 ? "，陪伴小费加成已减半" : "";
+                this.notify(cat.name + " 连续工作已超过 3 天，心情 -25" + condition + "。", "danger");
+              }
+            } else {
+              cat.consecutiveWorkDays = 0;
+              const oldMood = cat.mood;
+              cat.mood = Math.min(100, cat.mood + 35);
+              if (cat.mood > oldMood) {
+                this.notify(cat.name + " 在宿舍休假恢复了心情 +" + (cat.mood - oldMood) + (cat.mood === 100 ? "，现在可以重新上岗。" : "。"));
+              }
+            }
+          });
+          this.shopState.quarantineCats.forEach((cat) => { cat.ageDays += 1; });
+          this.world.strayCats.forEach((cat) => { cat.ageDays += 1; });
+          const ready = this.shopState.nurseryCats.filter((cat) => cat.ageDays >= 180 && cat.vaccineShots >= 3 && cat.isNeutered);
+          ready.forEach((cat) => {
+            if (this.shopState.currentCats.length < this.shopState.maxCapacity) {
+              cat.status = "RESTING";
+              cat.consecutiveWorkDays = 0;
+              cat.mood = 100;
+              this.shopState.currentCats.push(cat);
+              this.shopState.nurseryCats = this.shopState.nurseryCats.filter((item) => item.ID !== cat.ID);
+              this.notify(cat.colorType + " 完成成长、疫苗与绝育，正式入住宿舍，可安排接客班次！");
+            }
+          });
+          this.notify("DAY " + this.world.day + " " + reason + "：猫咪年龄推进 1 天，宿舍入住 " + residents + " 只，今日接客 " + workingCats + " 只。");
+          if (this.playerState.money < 300) {
+            this.playerState.mentalHealth = Math.max(0, this.playerState.mentalHealth - 5);
+            this.notify("资金过低造成生活压力，心理健康 -5。", "danger");
+          }
+          this.world.day += 1;
+          this.processAdoptionDailyEvents();
+          this.world.cleanedToday = false;
+          this.shopState.nurseryCaredToday = false;
+          this.clock.secondsIntoDay = 0;
+          this.playerState.stamina = this.staminaCap;
+          if (this.staminaCap === 80) this.notify("心理负荷影响恢复，次日体力上限锁定为 80%。", "danger");
+          this.checkShutdown();
+          this.persist();
+        },
+        endDay() {
+          this.nextDay("主动结束经营日");
+        },
+        startAdoption(cat) {
+          this.adoption.cat = cat;
+          this.adoption.application = ADOPTION_TEMPLATES[(this.world.day + this.recoveryCats.indexOf(cat)) % ADOPTION_TEMPLATES.length];
+          this.adoption.open = true;
+          nextTick(this.drawAdoptionPhoto);
+        },
+        drawAdoptionPhoto() {
+          const canvas = this.$refs.adoptionCanvas;
+          const application = this.adoption.application;
+          if (!canvas || !application) return;
+          const ctx = canvas.getContext("2d");
+          ctx.imageSmoothingEnabled = false;
+          ctx.fillStyle = "#f2d39e";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#cc9c71";
+          ctx.fillRect(0, 205, canvas.width, 69);
+          ctx.fillStyle = "#fff0cf";
+          ctx.fillRect(48, 36, 132, 120);
+          ctx.fillStyle = application.photo.openWindow ? "#85c8df" : "#9fc4d8";
+          ctx.fillRect(58, 46, 112, 100);
+          ctx.fillStyle = "#795f55";
+          ctx.fillRect(108, 46, 6, 100);
+          ctx.fillRect(58, 93, 112, 6);
+          if (application.photo.net) {
+            ctx.fillStyle = "#332e35";
+            for (let x = 63; x < 170; x += 14) ctx.fillRect(x, 46, 2, 100);
+            for (let y = 52; y < 146; y += 14) ctx.fillRect(58, y, 112, 2);
+          } else {
+            ctx.fillStyle = "#79b3ca";
+            ctx.fillRect(115, 47, 54, 98);
+            ctx.fillStyle = "#f1e4c6";
+            ctx.fillRect(169, 46, 10, 101);
+          }
+          ctx.fillStyle = "#826054";
+          ctx.fillRect(206, 145, 100, 55);
+          ctx.fillStyle = "#c87e65";
+          ctx.fillRect(213, 132, 42, 19);
+          ctx.fillStyle = "#56765b";
+          ctx.fillRect(270, 112, 28, 35);
+          ctx.fillStyle = "#b98c58";
+          ctx.fillRect(280, 147, 8, 58);
+          ctx.fillStyle = "#483941";
+          ctx.font = "bold 12px monospace";
+          ctx.fillText(application.photo.net ? "阳台窗：可见防护网" : "阳台窗：开窗无防护网", 12, 255);
+        },
+        reviewAdoption(approve) {
+          const application = this.adoption.application;
+          const cat = this.adoption.cat;
+          if (!application || !cat) return;
+          const correct = application.safe === approve;
+          if (approve) {
+            this.recoveryCats = this.recoveryCats.filter((item) => item.ID !== cat.ID);
+            if (application.safe) {
+              this.playerState.exp += 28;
+              this.shopState.socialReputation += 12;
+              this.adoptionEvents.push({ id: "PHOTO-" + Date.now(), type: "update", dueDay: this.world.day + 3, cat });
+              this.notify("审核通过且安全信息吻合。EXP +28，日后将收到领养回访。");
+            } else {
+              this.adoptionEvents.push({ id: "LOST-" + Date.now(), type: "lost", dueDay: this.world.day + 5, cat });
+              this.adoptionEvents.push({ id: "RETURN-" + Date.now(), type: "traumaReturn", dueDay: this.world.day + 7, cat });
+              this.notify("你忽略了未封网的窗口，领养风险已经埋下。", "danger");
+            }
+          } else if (application.safe) {
+            this.notify("你拒绝了一份安全的申请，猫咪仍留在待安置区。");
+          } else {
+            this.playerState.exp += 14;
+            this.shopState.socialReputation += 6;
+            this.notify("你识破了配图中未封网的阳台，拒绝危险领养。EXP +14。");
+          }
+          if (!correct) this.playerState.mentalHealth = Math.max(0, this.playerState.mentalHealth - 2);
+          this.adoption.open = false;
+          this.adoption.cat = null;
+          this.adoption.application = null;
+          this.checkShutdown();
+          this.persist();
+        },
+        processAdoptionDailyEvents() {
+          const events = this.adoptionEvents.filter((event) => event.dueDay <= this.world.day);
+          this.adoptionEvents = this.adoptionEvents.filter((event) => event.dueDay > this.world.day);
+          events.forEach((event) => {
+            if (event.type === "update") {
+              this.phone.inbox.push({ id: Date.now(), text: "回访猫片：" + event.cat.colorType + " 正在新家窗台晒太阳，封网很安全。" });
+              this.notify("手机收到温馨领养近况猫片，社会名望 +5。");
+              this.shopState.socialReputation += 5;
+            } else if (event.type === "lost") {
+              this.notify("领养人已失联五天，你开始担心猫咪的安危。", "danger");
+            } else {
+              const injured = this.normalizeCat({
+                ...event.cat,
+                ID: event.cat.ID + "-RETURN",
+                x: 22,
+                y: 20,
+                health: 18,
+                satiety: 20,
+                survivalSkill: 18,
+                diseases: ["外伤感染"],
+                specialStatus: "trauma"
+              });
+              this.world.strayCats.push(injured);
+              this.playerState.mentalHealth = Math.max(0, this.playerState.mentalHealth - 40);
+              this.notify("严重后果：" + injured.colorType + " 因坠楼或遗弃重伤重返地图。心理健康 -40。", "danger");
+            }
+          });
+        },
+        checkShutdown() {
+          if (this.playerState.mentalHealth < 60) {
+            this.stopMoving(true);
+            this.progress.shutdown = true;
+            this.encounter.open = false;
+            this.encounter.waiting = false;
+            this.notify("因心理压力过大暂时停业休息：大地图与营业功能已暂停。");
+          }
+        },
+        resetGame() {
+          if (!window.confirm("确认清空所有进度，重新体验游戏原型吗？")) return;
+          this.stopBullets();
+          this.clearMiniGame();
+          this.stopMoving(true);
+          localStorage.removeItem(SAVE_KEY);
+          const save = defaultSave();
+          this.playerState = save.playerState;
+          this.shopState = save.shopState;
+          this.progress = save.progress;
+          this.world = save.world;
+          this.clock = save.clock;
+          this.facilities = save.facilities;
+          this.phone = save.phone;
+          this.quest = save.quest;
+          this.hospitalCases = save.hospitalCases;
+          this.recoveryCats = save.recoveryCats;
+          this.collaborationJobs = save.collaborationJobs;
+          this.adoptionEvents = save.adoptionEvents;
+          this.currentRoom = save.currentRoom;
+          this.scene = save.scene;
+          this.bar = save.bar;
+          this.automation = save.automation;
+          this.notices = save.notices;
+          this.encounter = { waiting: false, open: false, terrain: null, cat: null, captured: false, dialog: "" };
+          this.adoption = { open: false, cat: null, application: null };
+          this.crisisNotified = false;
+          this.feedMenuOpen = false;
+          this.toast = "";
+          this.persist();
+        }
+      }
+    }).mount("#app");
+  </script>
+</body>
+</html>
